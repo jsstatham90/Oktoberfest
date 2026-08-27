@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oktoberfest 2026 — The Tent Pack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#16213E; --navy-soft:#243257; --cream:#F6EFDD; --gold:#E3A73F;
+    --gold-deep:#C4872A; --brown:#6B4226; --red:#A63D40; --white:#FFFFFF;
+    --line:rgba(22,33,62,0.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--cream); color:var(--navy); font-family:'Work Sans', sans-serif;
+    -webkit-font-smoothing:antialiased; padding-bottom:60px;
+  }
+  .diamond-band{
+    height:14px; width:100%;
+    background:
+      linear-gradient(45deg, var(--navy) 25%, transparent 25%, transparent 75%, var(--navy) 75%) 0 0/28px 28px,
+      linear-gradient(45deg, var(--navy) 25%, transparent 25%, transparent 75%, var(--navy) 75%) 14px 14px/28px 28px;
+    background-color:var(--cream);
+  }
+  header.hero{ padding:30px 20px 18px; text-align:center; }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:0.12em;
+    text-transform:uppercase; color:var(--brown); margin-bottom:8px;
+  }
+  h1{
+    font-family:'Fraunces', serif; font-weight:700; font-size:clamp(28px, 7vw, 38px);
+    line-height:1.05; margin:0 0 6px; letter-spacing:-0.01em;
+  }
+  .hero-sub{ font-size:14px; color:var(--navy-soft); opacity:0.75; max-width:380px; margin:0 auto; }
+
+  main{ max-width:560px; margin:0 auto; padding:0 20px 10px; }
+
+  .jumpnav{
+    display:flex; flex-wrap:wrap; gap:7px; padding:18px 0 6px; justify-content:center;
+  }
+  .jumpnav a{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; text-decoration:none;
+    color:var(--navy); background:var(--white); border:1.5px solid var(--navy);
+    border-radius:20px; padding:6px 11px; white-space:nowrap;
+  }
+
+  h2.section-title{
+    font-family:'Fraunces', serif; font-size:23px; font-weight:600; margin:36px 0 4px;
+    display:flex; align-items:baseline; gap:8px; scroll-margin-top:14px;
+  }
+  h2.section-title .flag{
+    display:inline-block; width:0; height:0; border-left:8px solid transparent;
+    border-right:8px solid transparent; border-top:12px solid var(--red);
+  }
+  h3.sub-title{
+    font-family:'Fraunces', serif; font-size:17px; font-weight:600; margin:18px 0 6px;
+  }
+  .section-note{ font-size:14px; color:var(--navy-soft); opacity:0.82; margin-bottom:12px; line-height:1.5; }
+  p{ line-height:1.55; font-size:14.5px; }
+
+  /* stat grid for "at a glance" */
+  .stat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0 22px; }
+  .stat-card{
+    background:var(--white); border:2px solid var(--navy); border-radius:14px;
+    padding:12px 13px;
+  }
+  .stat-card .label{
+    font-family:'IBM Plex Mono', monospace; font-size:10px; text-transform:uppercase;
+    letter-spacing:0.05em; color:var(--brown); display:block; margin-bottom:3px;
+  }
+  .stat-card .value{ font-size:14px; line-height:1.35; font-weight:500; }
+  .stat-card.wide{ grid-column:1 / -1; }
+
+  /* barometer table */
+  .baro-wrap{ overflow-x:auto; margin-bottom:10px; border-radius:14px; border:2px solid var(--navy); }
+  table.baro{ border-collapse:collapse; width:100%; font-size:12px; }
+  table.baro th, table.baro td{ padding:7px 8px; text-align:center; border-bottom:1px solid var(--line); }
+  table.baro th{
+    font-family:'IBM Plex Mono', monospace; font-size:9.5px; text-transform:uppercase;
+    background:var(--navy); color:var(--cream); letter-spacing:0.03em;
+  }
+  table.baro td:first-child, table.baro th:first-child{ text-align:left; font-family:'IBM Plex Mono', monospace; font-weight:500; }
+  table.baro tr:last-child td{ border-bottom:none; }
+  .b-quiet{ background:rgba(36,50,87,0.08); color:var(--navy-soft); }
+  .b-well{ background:rgba(227,167,63,0.22); color:var(--gold-deep); font-weight:600; }
+  .b-busy{ background:rgba(227,167,63,0.55); color:var(--navy); font-weight:600; }
+  .b-vbusy{ background:var(--red); color:var(--white); font-weight:700; }
+  .baro-legend{ display:flex; flex-wrap:wrap; gap:10px; font-size:11px; margin-bottom:20px; }
+  .baro-legend span{ display:inline-flex; align-items:center; gap:5px; }
+  .baro-legend i{ width:11px; height:11px; border-radius:3px; display:inline-block; }
+
+  .callout{
+    border:2px dashed var(--red); border-radius:12px; padding:14px 16px; margin-bottom:18px;
+    background:rgba(166,61,64,0.05);
+  }
+  .callout-title{ font-family:'Fraunces', serif; font-weight:600; font-size:16px; color:var(--red); margin:0 0 6px; }
+  .callout p{ font-size:13.5px; line-height:1.5; margin:0 0 6px; }
+  .callout p:last-child{ margin-bottom:0; }
+
+  /* simple data table */
+  table.plain{ border-collapse:collapse; width:100%; margin-bottom:16px; font-size:13px; }
+  table.plain th, table.plain td{ text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  table.plain th{ font-family:'IBM Plex Mono', monospace; font-size:10px; text-transform:uppercase; color:var(--brown); letter-spacing:0.04em; }
+
+  ul.plain-list{ margin:0 0 16px; padding-left:20px; font-size:14px; line-height:1.55; }
+  ul.plain-list li{ margin-bottom:5px; }
+
+  /* tag chips */
+  .chip-row{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; }
+  .chip{
+    font-size:11.5px; background:var(--white); border:1.5px solid var(--line);
+    border-radius:20px; padding:5px 10px; color:var(--navy-soft);
+  }
+
+  /* TENT CARDS */
+  .tent-card{
+    background:var(--white); border:2px solid var(--navy); border-radius:16px;
+    margin-bottom:12px; overflow:hidden; transition:box-shadow 0.18s ease, transform 0.15s ease;
+  }
+  .tent-card:hover{ transform:translateY(-2px); box-shadow:0 4px 0 rgba(22,33,62,0.15); }
+  .tent-head{
+    display:flex; align-items:center; gap:12px; padding:13px 14px; cursor:pointer;
+  }
+  .tent-icon{
+    flex-shrink:0; width:42px; height:42px; border-radius:50%; background:var(--cream);
+    border:2px solid var(--navy); display:flex; align-items:center; justify-content:center; font-size:20px;
+  }
+  .tent-head-text{ flex:1; min-width:0; }
+  .tent-name{ font-family:'Fraunces', serif; font-weight:600; font-size:17px; line-height:1.15; }
+  .tent-addr{ font-size:11.5px; color:var(--brown); font-family:'IBM Plex Mono', monospace; margin-top:1px; }
+  .tent-toggle{ font-size:22px; color:var(--navy); flex-shrink:0; transition:transform 0.25s ease; }
+  .tent-card.open .tent-toggle{ transform:rotate(45deg); }
+  .tent-stats{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line);
+    border-top:1.5px solid var(--navy); border-bottom:1.5px solid var(--navy);
+  }
+  .tent-stats .stat{ background:var(--white); padding:8px 6px; text-align:center; }
+  .tent-stats .stat-label{
+    display:block; font-family:'IBM Plex Mono', monospace; font-size:8.5px; text-transform:uppercase;
+    color:var(--brown); opacity:0.8; letter-spacing:0.02em;
+  }
+  .tent-stats .stat-value{ display:block; font-size:12.5px; font-weight:600; margin-top:2px; line-height:1.2; }
+  .tent-stats .stat.cash .stat-value{ color:var(--red); }
+  .tent-stats .stat.card .stat-value{ color:var(--gold-deep); }
+  .tent-body{
+    max-height:0; overflow:hidden; transition:max-height 0.35s ease;
+  }
+  .tent-card.open .tent-body{ max-height:2000px; }
+  .tent-body-inner{ padding:14px 16px 16px; }
+  .tent-body-inner p{ margin:0 0 10px; font-size:13.5px; }
+  .tent-body-inner p:last-child{ margin-bottom:0; }
+  .tent-body-inner strong{ color:var(--brown); }
+
+  /* small tent condensed cards */
+  .small-tent{
+    background:var(--white); border:1.5px solid var(--navy); border-radius:12px;
+    padding:11px 13px; margin-bottom:9px; display:flex; gap:10px; align-items:flex-start;
+  }
+  .small-tent .tent-icon{ width:34px; height:34px; font-size:16px; }
+  .small-tent-body{ flex:1; }
+  .small-tent-name{ font-family:'Fraunces', serif; font-weight:600; font-size:14.5px; }
+  .small-tent-meta{ font-size:11px; color:var(--brown); font-family:'IBM Plex Mono', monospace; margin-bottom:3px; }
+  .small-tent-body p{ font-size:12.5px; margin:2px 0 0; line-height:1.45; }
+
+  footer{
+    text-align:center; padding:24px 20px 0; font-family:'IBM Plex Mono', monospace;
+    font-size:11px; color:var(--brown); opacity:0.7;
+  }
+</style>
+</head>
+<body>
+
+<div class="diamond-band"></div>
+
+<header class="hero">
+  <div class="eyebrow">Reference · 19 Sep – 4 Oct 2026 · Theresienwiese</div>
+  <h1>The Tent Pack</h1>
+  <p class="hero-sub">Everything on the tents, the beer, the rules, and the crowds — for looking things up, not for reading start to finish.</p>
+</header>
+
+<main>
+
+<nav class="jumpnav">
+  <a href="javascript:void(0)" onclick="jumpTo('glance')">At a glance</a>
+  <a href="javascript:void(0)" onclick="jumpTo('barometer')">Crowds</a>
+  <a href="javascript:void(0)" onclick="jumpTo('events')">Events</a>
+  <a href="javascript:void(0)" onclick="jumpTo('transit')">Getting there</a>
+  <a href="javascript:void(0)" onclick="jumpTo('rules')">Rules</a>
+  <a href="javascript:void(0)" onclick="jumpTo('reservations')">Reservations</a>
+  <a href="javascript:void(0)" onclick="jumpTo('beer')">The beer</a>
+  <a href="javascript:void(0)" onclick="jumpTo('food')">What to eat</a>
+  <a href="javascript:void(0)" onclick="jumpTo('large-tents')">Large tents</a>
+  <a href="javascript:void(0)" onclick="jumpTo('small-tents')">Small tents</a>
+  <a href="javascript:void(0)" onclick="jumpTo('oide-wiesn')">Oide Wiesn</a>
+  <a href="javascript:void(0)" onclick="jumpTo('rides')">Rides</a>
+  <a href="javascript:void(0)" onclick="jumpTo('history')">History</a>
+  <a href="javascript:void(0)" onclick="jumpTo('verify')">Data quality</a>
+</nav>
+
+<h2 class="section-title" id="glance"><span class="flag"></span>At a glance</h2>
+<div class="stat-grid">
+  <div class="stat-card wide"><span class="label">Dates</span><span class="value">Sat 19 Sep – Sun 4 Oct 2026 (16 days)</span></div>
+  <div class="stat-card wide"><span class="label">Tapping</span><span class="value">12:00 noon sharp, Sat 19 Sep, Schottenhamel. No beer anywhere before this.</span></div>
+  <div class="stat-card"><span class="label">Beer price</span><span class="value">€14.80–€15.90/Maß</span></div>
+  <div class="stat-card"><span class="label">Strength</span><span class="value">5.9–6.3% ABV</span></div>
+  <div class="stat-card"><span class="label">Large tent hours</span><span class="value">09:00 weekends / 10:00 weekdays</span></div>
+  <div class="stat-card"><span class="label">Last beer</span><span class="value">22:30 (large tents)</span></div>
+  <div class="stat-card"><span class="label">Bag limit</span><span class="value">3L, 20×15×10cm max</span></div>
+  <div class="stat-card"><span class="label">Payment</span><span class="value">4 large tents cash-only. ATM cap €1,000</span></div>
+  <div class="stat-card"><span class="label">Reservations</span><span class="value">25% seats always walk-in (50% before 15:00 weekends)</span></div>
+  <div class="stat-card"><span class="label">Curfew</span><span class="value">Nobody on-site 01:30–09:00</span></div>
+  <div class="stat-card wide"><span class="label">Busiest day</span><span class="value">Sat 3 October — German Unity Day</span></div>
+</div>
+
+<h2 class="section-title" id="barometer"><span class="flag"></span>Crowd barometer</h2>
+<p class="section-note">Official Oktoberfest.de forecast for 2026.</p>
+<div class="baro-wrap">
+<table class="baro">
+<tr><th>Date</th><th>Day</th><th>10–15</th><th>15–18</th><th>18+</th></tr>
+<tr><td>19 Sep</td><td>Sat</td><td class="b-busy">Busy</td><td class="b-busy">Busy</td><td class="b-vbusy">V.Busy</td></tr>
+<tr><td>20 Sep</td><td>Sun</td><td class="b-busy">Busy</td><td class="b-busy">Busy</td><td class="b-well">Well att.</td></tr>
+<tr><td>21 Sep</td><td>Mon</td><td class="b-quiet">Quiet</td><td class="b-quiet">Quiet</td><td class="b-well">Well att.</td></tr>
+<tr><td>22 Sep</td><td>Tue</td><td class="b-quiet">Quiet</td><td class="b-well">Well att.</td><td class="b-well">Well att.</td></tr>
+<tr><td>23 Sep</td><td>Wed</td><td class="b-quiet">Quiet</td><td class="b-well">Well att.</td><td class="b-well">Well att.</td></tr>
+<tr><td>24 Sep</td><td>Thu</td><td class="b-quiet">Quiet</td><td class="b-well">Well att.</td><td class="b-well">Well att.</td></tr>
+<tr><td>25 Sep</td><td>Fri</td><td class="b-quiet">Quiet</td><td class="b-well">Well att.</td><td class="b-busy">Busy</td></tr>
+<tr><td>26 Sep</td><td>Sat</td><td class="b-busy">Busy</td><td class="b-vbusy">V.Busy</td><td class="b-vbusy">V.Busy</td></tr>
+<tr><td>27 Sep</td><td>Sun</td><td class="b-busy">Busy</td><td class="b-vbusy">V.Busy</td><td class="b-well">Well att.</td></tr>
+<tr><td>28 Sep</td><td>Mon</td><td class="b-quiet">Quiet</td><td class="b-quiet">Quiet</td><td class="b-well">Well att.</td></tr>
+<tr><td>29 Sep</td><td>Tue</td><td class="b-quiet">Quiet</td><td class="b-well">Well att.</td><td class="b-well">Well att.</td></tr>
+<tr><td>30 Sep</td><td>Wed</td><td class="b-quiet">Quiet</td><td class="b-well">Well att.</td><td class="b-well">Well att.</td></tr>
+<tr><td>1 Oct</td><td>Thu</td><td class="b-quiet">Quiet</td><td class="b-well">Well att.</td><td class="b-well">Well att.</td></tr>
+<tr><td>2 Oct</td><td>Fri</td><td class="b-quiet">Quiet</td><td class="b-well">Well att.</td><td class="b-busy">Busy</td></tr>
+<tr><td>3 Oct</td><td>Sat</td><td class="b-busy">Busy</td><td class="b-vbusy">V.Busy</td><td class="b-vbusy">V.Busy</td></tr>
+<tr><td>4 Oct</td><td>Sun</td><td class="b-busy">Busy</td><td class="b-vbusy">V.Busy</td><td class="b-well">Well att.</td></tr>
+</table>
+</div>
+<div class="baro-legend">
+  <span><i style="background:rgba(36,50,87,0.25);"></i>Quiet</span>
+  <span><i style="background:rgba(227,167,63,0.5);"></i>Well attended</span>
+  <span><i style="background:var(--gold);"></i>Busy</span>
+  <span><i style="background:var(--red);"></i>Very busy</span>
+</div>
+
+<h3 class="sub-title">Navigating crowds</h3>
+<ul class="plain-list">
+  <li><strong>16:00–18:00 is the critical window</strong> — but it's about reserved tables changing hands, not the whole tent emptying. Outside with no reservation, main entrances are usually closed and queuing is pointless. Already inside on an unreserved table, you can generally stay. On an expired reservation, you lose that table but not necessarily your spot in the tent — see §Reservations for the full breakdown.</li>
+  <li><strong>Avoid Wirtsbudenstraße at weekends</strong> — it congests badly during changeovers. Use Schaustellerstraße, Matthias-Pschorr-Straße and side streets instead.</li>
+  <li>Use side entrances, not the main one — all grounds entrances are open and unblocked. This applies within tents too: beer garden side entrances sometimes stay open when a tent's main door doesn't.</li>
+  <li>Outdoor beer gardens generally fill later than indoor areas and are more forgiving on capacity — worth trying before writing off a tent entirely.</li>
+  <li>Asking floor staff directly, politely, and specifically ("we're a group of X without a reservation, any unreserved space?") reportedly works better than just hovering at the door.</li>
+  <li><strong>Weather flips the pattern.</strong> Sun keeps people in the beer gardens; rain drives everyone inside and can fill tents by morning.</li>
+  <li>Tuesdays are family days — rides get crowded, tents stay relatively calm.</li>
+  <li>Overcrowding closures are marked <em>"Wegen Überfüllung vorübergehend geschlossen"</em> — typically weekend lunchtimes and 3 October.</li>
+  <li>Over six million people attend annually.</li>
+</ul>
+
+<div class="callout">
+  <div class="callout-title">Re-entry warning</div>
+  <p>Step outside a tent — for the rides, or to meet someone — and it closes for overcrowding while you're out, and <strong>you will not be let back in</strong>. Regardless of friends, coats, or food waiting inside. Keep valuables on you at all times.</p>
+</div>
+
+<h2 class="section-title" id="events"><span class="flag"></span>Key events</h2>
+<table class="plain">
+<tr><th>Date</th><th>Time</th><th>Event</th></tr>
+<tr><td>Sat 19 Sep</td><td>10:35</td><td>Parade of landlords &amp; breweries</td></tr>
+<tr><td>Sat 19 Sep</td><td>12:00</td><td>Official tapping, Schottenhamel</td></tr>
+<tr><td>Sun 20 Sep</td><td>10:00</td><td>Costume &amp; Hunter's Parade (Trachten- und Schützenzug)</td></tr>
+<tr><td>Sun 20 Sep</td><td>—</td><td>Gay Sunday at Bräurosl</td></tr>
+<tr><td>Mon (2nd)</td><td>—</td><td>Gay Wiesn at Fischer-Vroni — date ambiguous, see §Data quality</td></tr>
+<tr><td>Thu 24 Sep</td><td>—</td><td>Official church service, Marstall</td></tr>
+<tr><td>Sun 27 Sep</td><td>—</td><td>Joint tent bands' concert</td></tr>
+<tr><td>Sun 4 Oct</td><td>—</td><td>Gun salute at Bavaria statue; Hacker-Festzelt finale</td></tr>
+</table>
+
+<h3 class="sub-title">The tapping ceremony</h3>
+<p>At noon the Mayor taps the first keg in as few strokes as possible and shouts <em>"Ozapft is! Auf eine friedliche Wiesn!"</em> No tent may serve beer until this happens. Dates to 1950, when Mayor Thomas Wimmer — rushing to a trade fair in heavy rain — took the shortest route through Schottenhamel.</p>
+
+<h3 class="sub-title">Parade of landlords &amp; breweries</h3>
+<p><strong>Route:</strong> Josephspitalstraße (behind Sendlinger Tor) → Sonnenstraße (east side) → Schwanthalerstraße → Hermann-Lingg-Straße → Bavariaring → Theresienwiese → Wirtsbudenstraße. ~1,000 participants: decorated carriages, brewery wagons with cold-blooded horse teams, marching bands, the Münchner Kindl on horseback. Grandstand seats on Sonnenstraße near house no. 15 and 17.</p>
+
+<h3 class="sub-title">Hacker-Festzelt grand finale</h3>
+<p>Last Sunday: interior lights out, the tent lit by thousands of sparklers to contemplative, romantic music.</p>
+
+<h2 class="section-title" id="transit"><span class="flag"></span>Getting there</h2>
+<div class="callout">
+  <div class="callout-title">Avoid Theresienwiese U-Bahn</div>
+  <p>The station becomes exceptionally crowded. Official advice is to avoid U4/U5 to Theresienwiese entirely and use an alternative below.</p>
+</div>
+<table class="plain">
+<tr><th>Line</th><th>Alight</th><th>Notes</th></tr>
+<tr><td>U3 / U6</td><td>Goetheplatz / Poccistraße</td><td>Short walk, eastern/southern entrances</td></tr>
+<tr><td>U4 / U5</td><td>Schwanthalerhöhe</td><td>From the west; interchange for S7/S20</td></tr>
+<tr><td>S1–S8</td><td>Hackerbrücke</td><td>2 min from Hbf, 10-min walk to main entrance. Closes temporarily at peak times.</td></tr>
+<tr><td>On foot</td><td>From Hauptbahnhof</td><td>Straightforward if alternatives are congested</td></tr>
+</table>
+<p><strong>Buses:</strong> 53 → Schwanthalerhöhe · 58/68 → Georg-Hirth-Platz, Beethovenplatz, Goetheplatz · 62 → Hans-Fischer-Straße, Poccistraße · 134 → Schwanthalerhöhe<br>
+<strong>Trams:</strong> 18/19/29 → Holzapfelstraße/Hermann-Lingg-Straße · 16/17 → Hackerbrücke</p>
+<p>From early September, MVV tickets are available via MVG's Web2Wallet — no app, no registration, Apple/Google Pay accepted. The <strong>MVGO app</strong> also monitors crowd levels in real time and can route you around the worst of it.</p>
+
+<h3 class="sub-title">On foot, from central Munich</h3>
+<table class="plain">
+<tr><th>From</th><th>Walk time</th></tr>
+<tr><td>Hauptbahnhof</td><td>~15 min</td></tr>
+<tr><td>Karlsplatz/Stachus</td><td>~12 min</td></tr>
+<tr><td>Marienplatz</td><td>~25 min</td></tr>
+</table>
+
+<div class="callout">
+  <div class="callout-title">Two different "group day tickets" — don't mix them up</div>
+  <p>The Airport-City-Day-Ticket Gruppe (€32.60/5 people) bundles the airport-zone fare with a full day of M-zone travel — that's why it costs more. A plain MVV Group Day Ticket (~€17.80/5 people) is cheaper but only covers the M-zone; it won't get you from the airport. Don't swap one for the other assuming it's just a cheaper version of the same thing.</p>
+</div>
+
+<h3 class="sub-title">Before you head out</h3>
+<ul class="plain-list">
+  <li>Leaving ~30 minutes before a tent's closing time gets you ahead of the exit rush</li>
+  <li>Balloons and (stolen) beer mugs are banned on the S-Bahn</li>
+</ul>
+
+<h2 class="section-title" id="rules"><span class="flag"></span>Rules &amp; facilities</h2>
+<h3 class="sub-title">Bags</h3>
+<p>Max <strong>3 litres</strong>, <strong>20×15×10cm</strong>. Larger bags refused. No bag at all is the fastest way in. Prohibited even in permitted bags: glass bottles, harmful spray cans, corrosive substances, anything usable as a weapon.</p>
+
+<h3 class="sub-title">Left luggage</h3>
+<p>Entrances P1, P5, P8, P10. Flat <strong>€5/item</strong>. Sat from 07:00, Sun/holidays from 08:00, weekdays 10:00–01:00.</p>
+
+<h3 class="sub-title">Pushchairs</h3>
+<p>Banned all day Saturdays and 3 Oct. Banned from 18:00 every other day.</p>
+
+<h3 class="sub-title">Other rules</h3>
+<ul class="plain-list">
+  <li>Bicycles, scooters, skateboards banned at all times</li>
+  <li>Animals banned except assistance dogs</li>
+  <li>Smoking banned inside all tents (incl. e-cigarettes) since 2010 — most tents have smoking balconies</li>
+  <li>Cannabis prohibited across the whole site</li>
+  <li>Curfew: nobody on grounds 01:30–09:00</li>
+</ul>
+
+<h3 class="sub-title">Payment</h3>
+<table class="plain">
+<tr><th>Cash only</th><th>Card accepted</th></tr>
+<tr><td>Augustiner-Festhalle (own ATM)</td><td>Armbrustschützenzelt</td></tr>
+<tr><td>Bräurosl</td><td>Hacker-Festzelt (EC)</td></tr>
+<tr><td>Löwenbräu-Festzelt</td><td>Hofbräu-Festzelt (EC)</td></tr>
+<tr><td>Ochsenbraterei</td><td>Käfer, Kufflers Weinzelt, Marstall, Schottenhamel, Schützen-Festzelt, Wildstuben, Paulaner Festzelt (all EC)</td></tr>
+</table>
+<p style="font-size:12.5px; opacity:0.8;">Fischer-Vroni appears on neither list — assume cash. ATMs cap withdrawals at €1,000.</p>
+
+<h3 class="sub-title">Water &amp; food</h3>
+<p>Ten free drinking fountains across the site, including the Oide Wiesn. Bavarian custom: you may bring outside food into <strong>outdoor</strong> beer gardens, but all drinks must be bought there.</p>
+
+<h2 class="section-title" id="reservations"><span class="flag"></span>Reservations</h2>
+<ul class="plain-list">
+  <li><strong>25% of large-tent seats</strong> are always kept free for walk-ins.</li>
+  <li>Sources disagree on the weekend-before-3pm figure — 50% in one place, 35–40% in others. Treat the exact number as unsettled; the direction (more held back before 3pm, less after) is consistent.</li>
+  <li>Exceptions: Kufflers Weinzelt and Käfer Wiesn-Schänke are exempt from both quotas — <strong>all small tents are categorically exempt too</strong>, since the quota rule only applies to the 14 large tents. In practice, though, many small tents don't fill their full reservable capacity, so walk-in odds there can still be decent.</li>
+  <li>Reservations cover <strong>indoor seating only</strong> — outdoor garden seats can never be reserved.</li>
+  <li>Reservation vouchers are valid festival-wide; hosts must allow redemption elsewhere or refund, at least until 31 December.</li>
+  <li>Reservation-holders should use <strong>side or rear entrances</strong> on the day.</li>
+  <li>Festzelt Tradition requires <strong>no minimum consumption</strong>; one source (unconfirmed elsewhere) claims it keeps roughly a third of seats unreserved at all times.</li>
+  <li>Marstall books in three slots (morning/afternoon/evening) Fri–Sun; lunch or dinner Mon–Thu. One source reports the entire tent is cleared between slots — stricter than the general pattern below.</li>
+  <li>Typical minimum-spend vouchers: <strong>~€45pp</strong> at large tents; small tents can charge <strong>€50pp before 2pm, €75pp after 2pm and on weekends</strong>. Single-source figures, not cross-checked.</li>
+</ul>
+
+<div class="callout">
+  <div class="callout-title">Don't be late to your own reservation</div>
+  <p>Turning up 15–30 minutes late is a genuine risk — tents can and do reassign the table to walk-ins. Your whole group doesn't need to arrive together, but get a clear majority there right at the start time.</p>
+</div>
+
+<h3 class="sub-title">What actually happens at changeover</h3>
+<p>The old "everyone out, tent cleaned, everyone back in" picture isn't accurate. It's really three different situations:</p>
+<table class="plain">
+<tr><th>Situation</th><th>~16:00–18:00</th></tr>
+<tr><td>Outside, no reservation</td><td>Main entrance often closed — poor odds</td></tr>
+<tr><td>Inside, unreserved table</td><td>Can generally just stay put</td></tr>
+<tr><td>Reservation just expired</td><td>Lose that table, not necessarily the tent — scout for unreserved space <em>before</em> it ends, not after</td></tr>
+</table>
+<p style="font-size:12.5px; opacity:0.8;">Leaving the tent is the risky move here — other tents' entrances are closed for their own changeovers too, making 17:00–18:00 the single hardest hour to get in anywhere.</p>
+
+<h2 class="section-title" id="beer"><span class="flag"></span>The beer</h2>
+<p>Only beer from the six established Munich breweries may be served, under the Munich Purity Law of 1487 and the German Purity Law of 1906. Since 2022 it carries the EU's Protected Geographical Indication seal. In 1990 a Munich court ruled Oktoberfest is legally the <em>"Fest des Münchner Bieres"</em>. Around 6–7 million litres served annually.</p>
+
+<table class="plain">
+<tr><th>Brewery</th><th>Founded</th><th>ABV</th><th>Main tents</th></tr>
+<tr><td>Spatenbräu</td><td>1397</td><td>5.9%</td><td>Schottenhamel, Marstall, Ochsenbraterei</td></tr>
+<tr><td>Hacker-Pschorr</td><td>1417</td><td>6.0%</td><td>Hacker-Festzelt, Bräurosl</td></tr>
+<tr><td>Paulaner</td><td>1634</td><td>6.0%</td><td>Paulaner Festzelt, Armbrustschützenzelt</td></tr>
+<tr><td>Löwenbräu</td><td>~1746</td><td>6.1%</td><td>Löwenbräu-Festzelt, Schützen-Festzelt</td></tr>
+<tr><td>Augustiner-Bräu</td><td>1328 (oldest)</td><td>6.2–6.3%*</td><td>Augustiner-Festhalle, Fischer-Vroni, Festzelt Tradition</td></tr>
+<tr><td>Hofbräu München</td><td>1589</td><td>6.3%</td><td>Hofbräu-Festzelt only</td></tr>
+</table>
+<p style="font-size:12px; opacity:0.75;">*Source gives both 6.2% and 6.3% for Augustiner in different places — unresolved, see §Data quality.</p>
+<p>Augustiner is the <strong>only brewery serving exclusively from 200-litre wooden barrels</strong> ("Hirschen") — less carbon dioxide, milder on the palate. This is why Ayinger isn't served in the Armbrustschützenzelt despite the host family's Ayinger brewing roots — only these six count.</p>
+
+<h3 class="sub-title">2026 Maß prices — large tents</h3>
+<table class="plain">
+<tr><th>Tent</th><th>2026</th></tr>
+<tr><td>Augustiner-Festhalle</td><td><strong>€14.90</strong> — cheapest</td></tr>
+<tr><td>Fischer-Vroni</td><td>€15.75</td></tr>
+<tr><td>Hacker / Hofbräu / Käfer / Marstall / Ochsenbraterei / Paulaner / Schottenhamel / Schützen-Festzelt</td><td>€15.80</td></tr>
+<tr><td>Armbrustschützenzelt / Bräurosl / Löwenbräu</td><td>€15.90</td></tr>
+<tr><td>Kufflers Weinzelt (wheat only)</td><td><strong>€18.40</strong> — dearest</td></tr>
+</table>
+<p style="font-size:12.5px;">Non-alcoholic (avg/litre): water €11.13, lemonade €12.35, Spezi €12.84.</p>
+
+<h2 class="section-title" id="food"><span class="flag"></span>What to eat</h2>
+<p class="section-note">From a single food-focused source — treat prices and tent pairings as indicative, not cross-checked against the rest of this pack.</p>
+<table class="plain">
+<tr><th>Dish</th><th>Where</th><th>Price</th><th>Note</th></tr>
+<tr><td>Schweinshaxe (pork knuckle)</td><td>Most large tents; a headline dish generally</td><td>€20–30</td><td>~45 min commitment. The crispy skin is the prize — eat it first</td></tr>
+<tr><td>Ochsenbraten (roast ox)</td><td>Ochsenbraterei's namesake dish — already in this plan</td><td>€25–35</td><td>Reportedly best at opening or after 6pm; quality said to dip mid-afternoon</td></tr>
+<tr><td>Steckerlfisch (grilled fish on a stick)</td><td>Fischer-Vroni's specialty — not part of this plan, but worth knowing if you pass it</td><td>€8–12</td><td>Lighter option, one of the few decent pescatarian picks</td></tr>
+<tr><td>Käsespätzle</td><td>Augustiner, Paulaner tents</td><td>€8–12</td><td>Best vegetarian option going. Eat it hot — it congeals fast</td></tr>
+<tr><td>Leberkäse Semmel</td><td>Cold food (Brotzeit) stands</td><td>€5–8</td><td>Ask for sweet mustard (Süßer Senf), not sharp</td></tr>
+<tr><td>Kaiserschmarrn</td><td>Most tents; a dedicated café specialises</td><td>€5–8</td><td>Dessert — eat it warm</td></tr>
+<tr><td>Rettich (salted radish)</td><td>Any tent, on cold platters</td><td>€2–3</td><td>Palate cleanser between beers; the original 1810s festival food</td></tr>
+<tr><td>Gebrannte Mandeln (candied almonds)</td><td>Vendor stands throughout the grounds</td><td>€3–4</td><td>Ask for freshly roasted</td></tr>
+</table>
+
+<h3 class="sub-title">Eating strategy</h3>
+<ul class="plain-list">
+  <li>Several small meals beat three big ones — share a Schweinshaxe at lunch, something lighter later</li>
+  <li>Food slows alcohol absorption — eating on a schedule helps pace the day</li>
+  <li>Quality reportedly dips ~3–5pm, between lunch and dinner rush — eat outside that window if you can</li>
+  <li>€1–2 per food order is a customary tip</li>
+</ul>
+
+<h2 class="section-title" id="large-tents"><span class="flag"></span>Large tents directory</h2>
+<p class="section-note">Tap a tent to expand. Stats row: indoor / outdoor / beer / payment.</p>
+
+<div class="tent-card" onclick="toggleTent(this)">
+  <div class="tent-head">
+    <div class="tent-icon">🏹</div>
+    <div class="tent-head-text"><div class="tent-name">Armbrustschützenzelt</div><div class="tent-addr">Wirtsbudenstraße 107</div></div>
+    <div class="tent-toggle">+</div>
+  </div>
+  <div class="tent-stats">
+    <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">5,820</span></div>
+    <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">1,600</span></div>
+    <div class="stat"><span class="stat-label">Beer</span><span class="stat-value">Paulaner 6.0%</span></div>
+    <div class="stat card"><span class="stat-label">€15.90</span><span class="stat-value">Card</span></div>
+  </div>
+  <div class="tent-body"><div class="tent-body-inner">
+    <p><strong>Vibe:</strong> Genuinely multi-generational — regulars, shooting clubs, Bavarian ice hockey clubs, Munich locals. Hosts the German Crossbow Championships every year since 1935 (shooting happens in a dedicated extension, guests don't see it).</p>
+    <p><strong>History:</strong> Founded 1895 by the "Winzerer Fähndl" crossbowmen's guild — the first tent on the Wiesn. A marksman figure stands on the tower, the guild's eagle above the entrance. 200 Munich seniors hosted free every year.</p>
+    <p><strong>Food:</strong> Traditional Bavarian from regional ingredients — grilled chicken, pork hock, fried sausage, vegetarian selection.</p>
+    <p><strong>Music:</strong> Platzl-Oktoberfestkapelle, 29 musicians, traditional brass through to Wiesn hits.</p>
+    <p><strong>Hosts:</strong> Peter &amp; Katharina Inselkammer · +49 89 23703703 · armbrustschuetzenzelt.de</p>
+  </div></div>
+</div>
+
+<div class="tent-card" onclick="toggleTent(this)">
+  <div class="tent-head">
+    <div class="tent-icon">🛢️</div>
+    <div class="tent-head-text"><div class="tent-name">Augustiner-Festhalle</div><div class="tent-addr">Wirtsbudenstraße 62</div></div>
+    <div class="tent-toggle">+</div>
+  </div>
+  <div class="tent-stats">
+    <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">6,000</span></div>
+    <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">2,500</span></div>
+    <div class="stat"><span class="stat-label">Beer</span><span class="stat-value">Augustiner 6.2%</span></div>
+    <div class="stat cash"><span class="stat-label">€14.90</span><span class="stat-value">Cash</span></div>
+  </div>
+  <div class="tent-body"><div class="tent-body-inner">
+    <p><strong>Vibe:</strong> Many regulars and locals, cosy on weekdays, very popular with families for Wiesn lunch (roast Hendl and Spezi). <strong>Gets lively as early as the afternoon</strong> — the cheapest Maß in a large tent, so it fills fast too.</p>
+    <p><strong>Signature:</strong> The only large tent serving exclusively from 200-litre wooden barrels ("Hirschen") — milder, less carbonated beer. The 30m Augustiner Tower (rebuilt 2010) stores and lowers the barrels to "Pub 6".</p>
+    <p><strong>History:</strong> Host Georg Lang broke three admission rules at once in 1898 (not a local, no existing pub, hall far too big) then in 1902 became the first to hire an independent band to prompt toasts — effectively inventing the modern Oktoberfest atmosphere.</p>
+    <p><strong>Food:</strong> Own butcher at Granerhof estate near Peißenberg. Vegetarian: mushrooms, veg patties, spinach-quark dumplings.</p>
+    <p><strong>Music:</strong> The only Wiesn band that marches in the full traditional costume parade.</p>
+    <p><strong>Hosts:</strong> Manfred &amp; Thomas Vollmer · +49 89 23183266 · festhalle-augustiner.com</p>
+  </div></div>
+</div>
+
+<div class="tent-card" onclick="toggleTent(this)">
+  <div class="tent-head">
+    <div class="tent-icon">🌹</div>
+    <div class="tent-head-text"><div class="tent-name">Bräurosl</div><div class="tent-addr">Wirtsbudenstraße 40</div></div>
+    <div class="tent-toggle">+</div>
+  </div>
+  <div class="tent-stats">
+    <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">~6,490†</span></div>
+    <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">1,200+560</span></div>
+    <div class="stat"><span class="stat-label">Beer</span><span class="stat-value">Hacker-Pschorr 6.0%</span></div>
+    <div class="stat cash"><span class="stat-label">€15.90</span><span class="stat-value">Cash</span></div>
+  </div>
+  <div class="tent-body"><div class="tent-body-inner">
+    <p><strong>Vibe:</strong> The tallest tent on the grounds (15m ridge, redesigned 2022), interior dominated by green. Hosts <strong>Gay Sunday</strong> — first Sunday of the festival, organised 30+ years by the Münchner Löwen Club.</p>
+    <p><strong>History:</strong> Founded 1901, named for Rosi Pschorr. A "living Bräurosl" is selected each year to ride in the landlords' parade and host guests.</p>
+    <p><strong>Food:</strong> Overnight roast ox, Bavarian duck, sharing tomahawk steak, butcher's shashlik, King Ludwig II's favourite <em>Hechtenkraut</em>. Vegan options including a Karl Ederer-recipe crispy pocket.</p>
+    <p><strong>Music (schedule may be stale):</strong> Karolinenfelder midday; Volxxbeat from 20:00.</p>
+    <p><strong>Hosts:</strong> Peter Reichert · braeurosl.de</p>
+    <p style="font-size:11.5px; opacity:0.7;">†8,250 total minus 560 loggia minus 1,200 garden — arithmetic, not stated directly by the source.</p>
+  </div></div>
+</div>
+
+<div class="tent-card" onclick="toggleTent(this)">
+  <div class="tent-head">
+    <div class="tent-icon">🐟</div>
+    <div class="tent-head-text"><div class="tent-name">Fischer-Vroni</div><div class="tent-addr">Wirtsbudenstraße 100</div></div>
+    <div class="tent-toggle">+</div>
+  </div>
+  <div class="tent-stats">
+    <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">3,162</span></div>
+    <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">700</span></div>
+    <div class="stat"><span class="stat-label">Beer</span><span class="stat-value">Augustiner 6.3%</span></div>
+    <div class="stat"><span class="stat-label">€15.75</span><span class="stat-value">Cash? †</span></div>
+  </div>
+  <div class="tent-body"><div class="tent-body-inner">
+    <p><strong>Vibe:</strong> One of the smaller "large" tents. Hosts <strong>Gay Wiesn</strong> on the second Monday — arrive early, it bursts at the seams.</p>
+    <p><strong>Signature:</strong> Steckerlfisch — grilled fish on a stick, cooked on a 15m open charcoal grill along the south side, in front of guests. Augustiner from wooden barrels.</p>
+    <p><strong>History:</strong> Grew from a 1904 fisherman's hut; still family-run by founder's grandson Hans Stadtmüller. Named after the founder's wife, "Fischer-Vroni".</p>
+    <p><strong>Food:</strong> Steckerlfisch, daily lunch dishes, organic roast chicken, kids' menu to age 12.</p>
+    <p><strong>Hosts:</strong> Hans Stadtmüller &amp; Fritz Kustatscher · +49 89 661042 · reservierung.fischer-vroni.de</p>
+    <p style="font-size:11.5px; opacity:0.7;">†Doesn't appear on either the cash or card list in the source material. Assume cash, confirm on arrival.</p>
+  </div></div>
+</div>
+
+<div class="tent-card" onclick="toggleTent(this)">
+  <div class="tent-head">
+    <div class="tent-icon">☁️</div>
+    <div class="tent-head-text"><div class="tent-name">Hacker-Festzelt</div><div class="tent-addr">Wirtsbudenstraße 59</div></div>
+    <div class="tent-toggle">+</div>
+  </div>
+  <div class="tent-stats">
+    <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">6,838</span></div>
+    <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">2,540</span></div>
+    <div class="stat"><span class="stat-label">Beer</span><span class="stat-value">Hacker-Pschorr 6.0%</span></div>
+    <div class="stat card"><span class="stat-label">€15.80</span><span class="stat-value">Card</span></div>
+  </div>
+  <div class="tent-body"><div class="tent-body-inner">
+    <p><strong>"Heavens of Bavaria."</strong> Roof beams clad in light-blue fabric, reading as an open sky with clouds. That bright, friendly look makes it <strong>crowded early in the afternoon and usually one of the first tents closed for overcrowding.</strong> Don't treat its size as a safe bet.</p>
+    <p><strong>Architecture:</strong> 2016 rebuild, 2,000m² mural by Rudi Reinstadler (Isar picnic, Eisbach surfers, Munich film scenes with cameos of Helmut Dietl and former mayor Christian Ude). Central revolving music podium, shed roof that vents for fresh air.</p>
+    <p><strong>Grand finale</strong> the last Sunday — lights out, thousands of sparklers, melancholic music.</p>
+    <p><strong>Food:</strong> Regional oxen and veal carved on site, sauerkraut and veg from the Kraus family, ricotta-spinach dumplings for vegetarians.</p>
+    <p><strong>Hosts:</strong> The Roiderer family · hacker-festzelt.de</p>
+  </div></div>
+</div>
+
+<div class="tent-card" onclick="toggleTent(this)">
+  <div class="tent-head">
+    <div class="tent-icon">👼</div>
+    <div class="tent-head-text"><div class="tent-name">Hofbräu-Festzelt</div><div class="tent-addr">Wirtsbudenstraße 83</div></div>
+    <div class="tent-toggle">+</div>
+  </div>
+  <div class="tent-stats">
+    <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">6,018+1,000st</span></div>
+    <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">3,022</span></div>
+    <div class="stat"><span class="stat-label">Beer</span><span class="stat-value">Hofbräu 6.3%</span></div>
+    <div class="stat card"><span class="stat-label">€15.80</span><span class="stat-value">Card</span></div>
+  </div>
+  <div class="tent-body"><div class="tent-body-inner">
+    <p><strong>Vibe:</strong> The most international tent on the Wiesn, riding on the global fame of the Hofbräuhaus, with a significant local crowd too. <strong>The only tent with a standing area right in front of the stage</strong> (~1,000 people) — added because international, especially English-speaking, guests preferred dancing on the benches.</p>
+    <p><strong>Signature:</strong> Ceiling decorated with giant hop wreaths (12 Zentner of Holledau hop vines). A figure of the angel Aloisius hangs beneath — from Ludwig Thoma's satire about a rebellious Munich waiter sent back from heaven, who heads straight for his usual table at the Hofbräuhaus instead of delivering his divine message.</p>
+    <p><strong>History:</strong> Hofbräu has run its own tent only since 1952; the Steinberg family since 1980.</p>
+    <p><strong>Food:</strong> Fried chicken, pork knuckle, steamed dumplings from Café Münchner Freiheit, among the most affordable lunch specials on the grounds.</p>
+    <p><strong>Hosts:</strong> Silja, Margot &amp; Günter Steinberg · +49 89 4489670 · hb-festzelt.de</p>
+  </div></div>
+</div>
+
+<div class="tent-card" onclick="toggleTent(this)">
+  <div class="tent-head">
+    <div class="tent-icon">🦁</div>
+    <div class="tent-head-text"><div class="tent-name">Löwenbräu-Festzelt</div><div class="tent-addr">Wirtsbudenstraße 14</div></div>
+    <div class="tent-toggle">+</div>
+  </div>
+  <div class="tent-stats">
+    <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">5,700</span></div>
+    <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">2,800</span></div>
+    <div class="stat"><span class="stat-label">Beer</span><span class="stat-value">Löwenbräu 6.1%</span></div>
+    <div class="stat cash"><span class="stat-label">€15.90</span><span class="stat-value">Cash</span></div>
+  </div>
+  <div class="tent-body"><div class="tent-body-inner">
+    <p><strong>Vibe:</strong> Strongly linked to TSV 1860 Munich fans ("Sechzger"), plus a dense international crowd (Italian tour groups, Australians) alongside Giesing locals. <strong>Because of the tourist mix, the party starts noticeably earlier in the day than elsewhere</strong> — good for an early standing session, but it can crowd up quicker than you'd expect too.</p>
+    <p><strong>Signature:</strong> A 4.5m mechanical lion has roared "Löööwenbräu" from the entrance every minute since 1949. 37m tower. Strong sustainability record — water-recycling dishwasher system, all-LED "tent sky" of 16,000 bulbs, zero disposable tableware, multiple Bavarian Gold Medals for Environmental Protection.</p>
+    <p><strong>Music:</strong> "Die Heldensteiner" — their cover of the Beatles' "Hey Jude" is a legendary Wiesn moment.</p>
+    <p><strong>Food:</strong> House specialty the "Bratreindl for two" — a roasting pan of pork knuckle, duck and suckling pig. Vegan: Carinthian porcini noodles.</p>
+    <p><strong>Hosts:</strong> Stephanie &amp; Lukas Spendler · loewenbraeuzelt.de</p>
+  </div></div>
+</div>
+
+<div class="tent-card" onclick="toggleTent(this)">
+  <div class="tent-head">
+    <div class="tent-icon">🐴</div>
+    <div class="tent-head-text"><div class="tent-name">Marstall Festzelt</div><div class="tent-addr">Wirtsbudenstraße 121 — at the main entrance</div></div>
+    <div class="tent-toggle">+</div>
+  </div>
+  <div class="tent-stats">
+    <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">3,200+230st</span></div>
+    <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">882</span></div>
+    <div class="stat"><span class="stat-label">Beer</span><span class="stat-value">Spaten 5.9%</span></div>
+    <div class="stat card"><span class="stat-label">€15.80</span><span class="stat-value">Card+credit</span></div>
+  </div>
+  <div class="tent-body"><div class="tent-body-inner">
+    <p><strong>Vibe:</strong> The youngest large tent (opened 2014, successor to the Hippodrom). Family-friendly by day — wide pushchair aisles, changing tables — livelier party crowd by evening.</p>
+    <p><strong>Signature:</strong> Named for the Royal Riding School. A Quadriga (four trotting horses + Bavaria figure) tops the tent; decorative horses throughout; a rotating music carousel with spinning horses.</p>
+    <p><strong>Food:</strong> Standard fare plus gourmet — fawn's back with chanterelles, black tiger prawns, homemade Kaiserschmarrn. Vegan Leberkäsgröstl.</p>
+    <p><strong>Also hosts</strong> the official Oktoberfest church service on 24 September.</p>
+    <p><strong>Reservations:</strong> three slots Fri–Sun (morning/afternoon/evening), lunch or dinner Mon–Thu.</p>
+    <p><strong>Hosts:</strong> Siegfried &amp; Sabine Able, Verena Strobl · reservierung.marstall-oktoberfest.de</p>
+  </div></div>
+</div>
+
+<div class="tent-card" onclick="toggleTent(this)">
+  <div class="tent-head">
+    <div class="tent-icon">🐂</div>
+    <div class="tent-head-text"><div class="tent-name">Ochsenbraterei</div><div class="tent-addr">Wirtsbudenstraße 88</div></div>
+    <div class="tent-toggle">+</div>
+  </div>
+  <div class="tent-stats">
+    <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">5,995</span></div>
+    <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">1,646</span></div>
+    <div class="stat"><span class="stat-label">Beer</span><span class="stat-value">Spaten 5.9%</span></div>
+    <div class="stat cash"><span class="stat-label">€15.80</span><span class="stat-value">Cash</span></div>
+  </div>
+  <div class="tent-body"><div class="tent-body-inner">
+    <p><strong>Vibe:</strong> Very loyal regulars — Munich families and international guests returning generation after generation. Not a hidden gem; it's popular in its own right, just large enough to be worth checking.</p>
+    <p><strong>Signature:</strong> A rotating decorated ox above the entrance. Every ox eaten is recorded on display boards by name and weight. Invented the Ochsensemmel bun in 1983.</p>
+    <p><strong>Vegan cooking</strong> is unusually well regarded here — a dedicated vegan chef develops dishes on equal footing with the meat classics.</p>
+    <p><strong>Hosts:</strong> Antje, Luis &amp; Quirin Haberl · reservierung.ochsenbraterei.de</p>
+  </div></div>
+</div>
+
+<div class="tent-card" onclick="toggleTent(this)">
+  <div class="tent-head">
+    <div class="tent-icon">⚡</div>
+    <div class="tent-head-text"><div class="tent-name">Paulaner Festzelt</div><div class="tent-addr">Wirtsbudenstraße 11 — formerly "Winzerer Fähndl"</div></div>
+    <div class="tent-toggle">+</div>
+  </div>
+  <div class="tent-stats">
+    <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">6,385</span></div>
+    <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">1,980</span></div>
+    <div class="stat"><span class="stat-label">Beer</span><span class="stat-value">Paulaner 6.0%</span></div>
+    <div class="stat card"><span class="stat-label">€15.80</span><span class="stat-value">Card</span></div>
+  </div>
+  <div class="tent-body"><div class="tent-body-inner">
+    <p><strong>Vibe:</strong> Munich locals, families, tourists, FC Bayern players and celebrities. The south-facing outdoor area is highly coveted.</p>
+    <p><strong>Signature — the beer pipeline:</strong> beer runs through an underground ring main laid almost a metre down, at over 25cm/second, shown live on a "Maß-o-Meter" at the bars. Up to 15 pours per tap per minute — one beer every four seconds. Enters the mug at ~3°C, reaches you at ~6°C.</p>
+    <p><strong>History:</strong> On the Wiesn since 1895, marked by a giant Paulaner stein on the roof. Called "Winzerer Fähndl" until 2018, renamed to stop confusion with the Armbrustschützenzelt — the actual home tent of that crossbowmen's guild. For 2026, Christine and Lorenz Stiftl take over as hosts, having previously run the Schützenlisl on the Oide Wiesn.</p>
+    <p><strong>Hosts:</strong> paulanerfestzelt.de</p>
+  </div></div>
+</div>
+
+<div class="tent-card" onclick="toggleTent(this)">
+  <div class="tent-head">
+    <div class="tent-icon">🔨</div>
+    <div class="tent-head-text"><div class="tent-name">Festhalle Schottenhamel</div><div class="tent-addr">Wirtsbudenstraße 35</div></div>
+    <div class="tent-toggle">+</div>
+  </div>
+  <div class="tent-stats">
+    <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">6,288</span></div>
+    <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">2,742</span></div>
+    <div class="stat"><span class="stat-label">Beer</span><span class="stat-value">Spaten 5.9%</span></div>
+    <div class="stat card"><span class="stat-label">€15.80</span><span class="stat-value">Card</span></div>
+  </div>
+  <div class="tent-body"><div class="tent-body-inner">
+    <p><strong>Where the festival starts.</strong> Site of the official noon tapping on opening Saturday — no tent may serve beer until it happens here. Expect the single most oversubscribed tent on that specific day.</p>
+    <p><strong>The oldest tent</strong> — a 50-seat wooden shack in 1867, first canvas tent 1886. Invented Märzen beer in 1872. In 1908 a young summer jobber named <strong>Albert Einstein</strong> helped install the tent's electric lighting.</p>
+    <p><strong>Crowd:</strong> Young Munich residents, students and fraternities with dedicated seating boxes. Benches are deliberately angled "around the corner" rather than facing directly — to encourage conversation and flirting.</p>
+    <p><strong>Food:</strong> Regional/organic, Wiesn chicken the headline dish, eight vegetarian dishes including one vegan.</p>
+    <p><strong>Hosts:</strong> Christian, Michael F. &amp; Konstantin Schottenhamel · festhalle-schottenhamel.de</p>
+  </div></div>
+</div>
+
+<div class="tent-card" onclick="toggleTent(this)">
+  <div class="tent-head">
+    <div class="tent-icon">🪲</div>
+    <div class="tent-head-text"><div class="tent-name">Käfer Wiesn-Schänke</div><div class="tent-addr">Not detailed in source material</div></div>
+    <div class="tent-toggle">+</div>
+  </div>
+  <div class="tent-stats">
+    <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">—</span></div>
+    <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">—</span></div>
+    <div class="stat"><span class="stat-label">Beer</span><span class="stat-value">Paulaner 6.0%</span></div>
+    <div class="stat card"><span class="stat-label">€15.80</span><span class="stat-value">Card+credit</span></div>
+  </div>
+  <div class="tent-body"><div class="tent-body-inner">
+    <p>One of only two tents open until <strong>01:00</strong> (last drinks 00:30) — the other is Kufflers Weinzelt. <strong>Exempt from the unreservable-seat quota</strong>, which also makes it one of the hardest tents to walk into. No capacity or atmosphere detail available in the source — worth checking the tent's own site directly.</p>
+  </div></div>
+</div>
+
+<div class="tent-card" onclick="toggleTent(this)">
+  <div class="tent-head">
+    <div class="tent-icon">🎯</div>
+    <div class="tent-head-text"><div class="tent-name">Schützen-Festzelt</div><div class="tent-addr">Not detailed in source material</div></div>
+    <div class="tent-toggle">+</div>
+  </div>
+  <div class="tent-stats">
+    <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">—</span></div>
+    <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">—</span></div>
+    <div class="stat"><span class="stat-label">Beer</span><span class="stat-value">Löwenbräu 6.1%</span></div>
+    <div class="stat card"><span class="stat-label">€15.80</span><span class="stat-value">Card</span></div>
+  </div>
+  <div class="tent-body"><div class="tent-body-inner">
+    <p>Ludwig "Wiggerl" Hagn ran it 1953–1979 before moving to Löwenbräu-Festzelt. No capacity or current atmosphere detail available in the source material.</p>
+  </div></div>
+</div>
+
+<div class="tent-card" onclick="toggleTent(this)">
+  <div class="tent-head">
+    <div class="tent-icon">🍷</div>
+    <div class="tent-head-text"><div class="tent-name">Kufflers Weinzelt</div><div class="tent-addr">Not detailed in source material</div></div>
+    <div class="tent-toggle">+</div>
+  </div>
+  <div class="tent-stats">
+    <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">—</span></div>
+    <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">—</span></div>
+    <div class="stat"><span class="stat-label">Beer</span><span class="stat-value">Paulaner wheat</span></div>
+    <div class="stat card"><span class="stat-label">€18.40</span><span class="stat-value">Card</span></div>
+  </div>
+  <div class="tent-body"><div class="tent-body-inner">
+    <p>Wine, not beer, is the focus — wheat beer only until 21:00, and by far the dearest litre on the grounds at €18.40. Open until <strong>01:00</strong> like Käfer, and also <strong>exempt from the unreservable-seat quota</strong>. No capacity detail available.</p>
+  </div></div>
+</div>
+
+<h2 class="section-title" id="small-tents"><span class="flag"></span>Small tents directory</h2>
+
+<div class="small-tent">
+  <div class="tent-icon">🐔</div>
+  <div class="small-tent-body">
+    <div class="small-tent-name">Hühner- und Entenbraterei Ammer</div>
+    <div class="small-tent-meta">Wirtsbudenstr. 76 · Augustiner · €14.95 · 907 seats</div>
+    <p>Second-oldest tent at Oktoberfest, since 1885. 70% organic menu. Partners with "Too Good To Go" for end-of-day leftovers. Barrier-free tables inside and in the garden.</p>
+  </div>
+</div>
+
+<div class="small-tent">
+  <div class="tent-icon">🐓</div>
+  <div class="small-tent-body">
+    <div class="small-tent-name">Goldener Hahn</div>
+    <div class="small-tent-meta">Wirtsbudenstr. 69 · Spaten · €15.90 · ~360 seats</div>
+    <p>Rustic mountain lodge with its own beer garden. Breakfast daily until noon, including the "hungover rooster" pretzel-and-fried-egg sandwich. Traditional folk afternoons Mon/Wed.</p>
+  </div>
+</div>
+
+<div class="small-tent">
+  <div class="tent-icon">🌭</div>
+  <div class="small-tent-body">
+    <div class="small-tent-name">Heinz Wurst- und Hühnerbraterei</div>
+    <div class="small-tent-meta">Wirtsbudenstr. 21 · Paulaner · €15.90 · 384 seats</div>
+    <p>Fifth-generation family business since 1906. Takeaway available. Also the largest tent operator at the Auer Dult market three times a year.</p>
+  </div>
+</div>
+
+<div class="small-tent">
+  <div class="tent-icon">🏠</div>
+  <div class="small-tent-body">
+    <div class="small-tent-name">Hochreiter's Zur Bratwurst</div>
+    <div class="small-tent-meta">Matthias-Pschorr-Str. 65 · Augustiner (wood barrels) · €15.70 · ~840 seats</div>
+    <p>A genuine timber-frame house, not a tent, rebuilt in 2000 from a century-old structure. Fills early, though the beer garden usually has room.</p>
+  </div>
+</div>
+
+<div class="small-tent">
+  <div class="tent-icon">🏔️</div>
+  <div class="small-tent-body">
+    <div class="small-tent-name">Kalbsbraterei</div>
+    <div class="small-tent-meta">Wirtsbudenstr. 50 · Löwenbräu/Franziskaner · €15.80 · 300 seats</div>
+    <p>Full Swiss-pine Alpine lodge feel. Weisswurst breakfast daily 10:00–12:00 — arrive early. Veal-focused menu; live party bands from 18:00.</p>
+  </div>
+</div>
+
+<div class="small-tent">
+  <div class="tent-icon">🦌</div>
+  <div class="small-tent-body">
+    <div class="small-tent-name">Wildstuben</div>
+    <div class="small-tent-meta">Matthias-Pschorr-Str. 58, opp. Goetheplatz U-Bahn · Spaten · €15.80 · ~931 seats</div>
+    <p>Bavarian forester's lodge styling. Second-floor gallery gives an elevated view over the whole site (and the first Sunday's parade). Game-led menu — wild boar, venison. Beer garden added 2025.</p>
+  </div>
+</div>
+
+<h3 class="sub-title">Mentioned but not detailed</h3>
+<table class="plain">
+<tr><th>Tent</th><th>Beer</th><th>2026</th></tr>
+<tr><td>Bartl's Flösserstadl (new)</td><td>Augustiner</td><td>not announced</td></tr>
+<tr><td>Familienplatzl</td><td>—</td><td>€14.80</td></tr>
+<tr><td>Feisinger's Käs &amp; Weinstub'n</td><td>Franziskaner wheat</td><td>€15.60</td></tr>
+<tr><td>Fisch-Bäda</td><td>Hacker-Pschorr</td><td>€15.80</td></tr>
+<tr><td>Glöckle-Wirt</td><td>Spaten</td><td>€15.90</td></tr>
+<tr><td>Haxnbraterei</td><td>Löwenbräu</td><td>€15.70</td></tr>
+<tr><td>Heimer Enten- und Hühnerbraterei</td><td>Hacker-Pschorr</td><td>€15.70</td></tr>
+<tr><td>Münchner Knödelei</td><td>Paulaner</td><td>€15.70</td></tr>
+<tr><td>Poschner</td><td>Hacker-Pschorr</td><td>€15.90</td></tr>
+<tr><td>Vinzenz Murr Metzgerstubn</td><td>Paulaner</td><td>€15.80</td></tr>
+<tr><td>Wirtshaus im Schichtl</td><td>Spaten</td><td>€14.90</td></tr>
+</table>
+
+<h2 class="section-title" id="oide-wiesn"><span class="flag"></span>The Oide Wiesn</h2>
+<p class="section-note">Historical section, southernmost 3.5 hectares of the grounds. Doesn't run every 4th year for the agricultural festival — <strong>2026 is a running year</strong> (breaks are 2028, 2032).</p>
+<table class="plain">
+<tr><th></th><th></th></tr>
+<tr><td>Adults 15+</td><td><strong>€4.00</strong></td></tr>
+<tr><td>Children 14 and under</td><td>Free</td></tr>
+<tr><td>After 21:00</td><td>Free, exit gates only</td></tr>
+<tr><td>Disabled visitors (valid pass)</td><td>50% off; companion free if pass marked 'B'</td></tr>
+<tr><td>Rides</td><td>€1.50 each</td></tr>
+</table>
+<p>Hours: site Sun–Thu 10:00–23:30, Fri–Sat 10:00–24:00. Tents daily 10:00–23:30, beer stops 22:30.</p>
+
+<div class="tent-card" onclick="toggleTent(this)">
+  <div class="tent-head">
+    <div class="tent-icon">🕺</div>
+    <div class="tent-head-text"><div class="tent-name">Festzelt Tradition</div><div class="tent-addr">Oide Wiesn 43 — the largest tent here</div></div>
+    <div class="tent-toggle">+</div>
+  </div>
+  <div class="tent-stats">
+    <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">5,000</span></div>
+    <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">2,700+300</span></div>
+    <div class="stat"><span class="stat-label">Beer</span><span class="stat-value">Augustiner 6.2%</span></div>
+    <div class="stat"><span class="stat-label">€15.80</span><span class="stat-value">—</span></div>
+  </div>
+  <div class="tent-body"><div class="tent-body-inner">
+    <p><strong>Vibe:</strong> Cosy, traditional, family-focused. A raised folk-dance floor in the centre so guests can watch children and costume groups perform. Families, traditional costume clubs, dialect heavily spoken.</p>
+    <p><strong>Signature:</strong> Augustiner and apple spritzer served in Keferloher — light-grey stone mugs with blue patterning. Children's Limo fountain: unlimited lemonade taps for €1.</p>
+    <p><strong>No minimum consumption</strong> required for reservations — the only large tent (of any kind) to say this explicitly.</p>
+    <p><strong>Hosts:</strong> Toni, Christian &amp; Thomas Winklhofer, Peter Wieser · oktoberfestzelt-tradition.de</p>
+  </div></div>
+</div>
+
+<div class="small-tent">
+  <div class="tent-icon">🎤</div>
+  <div class="small-tent-body">
+    <div class="small-tent-name">Schützenlisl Volkssängerzelt</div>
+    <div class="small-tent-meta">€14.90 · 1,384 indoor + 400 garden</div>
+    <p>Revived 2022 after a 139-year gap by the Stiftl family; now run by Bietsch, Fendt &amp; Kneifel. Programme curated by BR presenter Traudi Siferlinger, strongly encourages guest sing-alongs.</p>
+  </div>
+</div>
+
+<div class="small-tent">
+  <div class="tent-icon">💀</div>
+  <div class="small-tent-body">
+    <div class="small-tent-name">Boandlkramerei (Musicians' Tent)</div>
+    <div class="small-tent-meta">Augustiner · €15.30 · 1,748 indoor + 1,096 garden</div>
+    <p>Name is a wry Bavarian term for death, from an 1871 Franz von Kobell story. Artistic director programmes folk artists alongside new talent.</p>
+  </div>
+</div>
+
+<div class="small-tent">
+  <div class="tent-icon">🎪</div>
+  <div class="small-tent-body">
+    <div class="small-tent-name">Museumszelt</div>
+    <div class="small-tent-meta">Spaten · €14.80</div>
+    <p>Managed by the Historical Society of Bavarian Fairground Showmen. Free children's programme: face-painting, clown shows, a scavenger-hunt "Wiesn diploma".</p>
+  </div>
+</div>
+
+<h3 class="sub-title">Historic rides here</h3>
+<table class="plain">
+<tr><td><strong>Kettenflieger Kalb</strong></td><td>Built 1919, still family-owned</td></tr>
+<tr><td><strong>Fahrt ins Paradies</strong></td><td>1939 rollercoaster, restored 2003</td></tr>
+<tr><td><strong>Dicke Berta</strong></td><td>Strength tester, propels a cannon to a detonator</td></tr>
+<tr><td><strong>Münchner Marionettentheater</strong></td><td>Puppet theatre since 1858</td></tr>
+<tr><td><strong>Geisterhöhle</strong></td><td>1965 classic ghost train</td></tr>
+<tr><td><strong>Holzpfosten-Scooter</strong></td><td>Germany's only active historic bumper cars</td></tr>
+</table>
+
+<h2 class="section-title" id="rides"><span class="flag"></span>Rides &amp; attractions</h2>
+<p>Over 130 showmen's businesses, ~90% with roots in the 19th century.</p>
+<table class="plain">
+<tr><td><strong>Willenborg's Ferris Wheel</strong></td><td>The symbol of Oktoberfest</td></tr>
+<tr><td><strong>Olympia Looping</strong></td><td>Five loops — largest transportable coaster in the world</td></tr>
+<tr><td><strong>SkyFall</strong></td><td>Tallest mobile drop tower in the world</td></tr>
+<tr><td><strong>Jules Verne Tower</strong></td><td>Tallest mobile giant swing in the world</td></tr>
+<tr><td><strong>Alpina-Bahn</strong></td><td>Largest transportable coaster without loops</td></tr>
+<tr><td><strong>Pitt's Todeswand</strong></td><td>High-speed motorcycle wall of death</td></tr>
+</table>
+<div class="chip-row">
+  <span class="chip">Wellenflug</span><span class="chip">Flip Fly</span><span class="chip">Hexenschaukel</span>
+  <span class="chip">Münchner Rutschn</span><span class="chip">The Rotor</span><span class="chip">Ghost Palace</span>
+  <span class="chip">Predator</span><span class="chip">Wilde Maus</span><span class="chip">Jumanji</span>
+  <span class="chip">Der Hupferl</span><span class="chip">Laser PIX</span><span class="chip">Musikexpress</span>
+  <span class="chip">Konga</span><span class="chip">Techno Power</span>
+</div>
+
+<h2 class="section-title" id="history"><span class="flag"></span>History</h2>
+<p><strong>Origins:</strong> First held 17 October 1810 — a horse race celebrating Crown Prince Ludwig's marriage to Princess Therese of Saxe-Hildburghausen. The meadow was named Theresienwiese in her honour. Moved to September permanently in 1872 for better weather.</p>
+<p><strong>The name:</strong> "Wiesn" is the Bavarian short form of <em>die Wiese</em> — no "e", no apostrophe. Never "Wiesen" or "Wies'n".</p>
+<p><strong>Duration:</strong> Normally 16 days; extends to 17–18 if 3 October falls Mon/Tue. In 2026 it's a Saturday, so the standard 16 days apply.</p>
+<p><strong>The Bavaria statue:</strong> West side of the grounds, by Ludwig Schwanthaler for King Ludwig I (1843–1850), 60ft tall with an internal staircase to the head. The final Sunday's gun salute happens here.</p>
+
+<h2 class="section-title" id="verify"><span class="flag"></span>Data quality — what to verify</h2>
+<div class="callout">
+  <div class="callout-title">This is a reorganised dossier, not a live feed</div>
+  <p>Reorganised from a 30-source collection of Oktoberfest.de pages. Nothing has been added from outside them, but some content is stale, contradictory, or has gaps. Below is what's flagged.</p>
+</div>
+
+<h3 class="sub-title">Stale or year-ambiguous</h3>
+<ul class="plain-list">
+  <li>Bräurosl music schedule explicitly labelled 2024</li>
+  <li>Kalbsbraterei phone line "active from 21 September" — 2026 opens the 19th, likely a leftover from a different year</li>
+  <li>Paulaner Festzelt contact block still lists Arabella Schörghuber as sole host, contradicting the 2026 Stiftl handover mentioned in the same entry</li>
+</ul>
+
+<h3 class="sub-title">Internal numerical contradictions</h3>
+<ul class="plain-list">
+  <li><strong>Augustiner ABV:</strong> given as both 6.2% and 6.3% in different places</li>
+  <li><strong>Armbrustschützenzelt capacity:</strong> stated total 7,460 vs 5,820+1,600=7,420 by arithmetic</li>
+  <li><strong>Festzelt Tradition outdoor:</strong> 3,050 vs 2,700+300=3,000</li>
+  <li><strong>Schottenhamel evening band start:</strong> given as both 20:00 and 21:00</li>
+  <li><strong>Hofbräu-Festzelt indoor seats:</strong> 6,018 here vs 6,898 in another source — the 6,018 figure is the one that's internally consistent with the commonly-cited 10,040 total (6,018+1,000 standing+3,022 garden); the other source's own total doesn't add up either way</li>
+  <li><strong>Weekend walk-in quota before 3pm:</strong> given as 50%, 40%, and 35% across three different sources — unresolved, see §Reservations</li>
+</ul>
+
+<h3 class="sub-title">Coverage gaps</h3>
+<ul class="plain-list">
+  <li>Käfer Wiesn-Schänke, Schützen-Festzelt and Kufflers Weinzelt have no full entries — notably two of these are the only tents open past 23:30 and exempt from the walk-in quota, which matters for planning</li>
+  <li>No reservation costs, minimum spends, or booking deadlines anywhere in the source</li>
+  <li>No food prices, only beer and soft drinks</li>
+  <li>Gay Wiesn date ambiguous — "second Monday" could mean 21 or 28 September depending on how you count</li>
+</ul>
+<p style="font-size:12.5px; opacity:0.75;">Worth checking the live Oktoberfest.de pages and individual tent sites closer to the date — especially Schottenhamel and Paulaner Festzelt beer prices (marked "subject to approval") and Bartl's Flösserstadl (unannounced).</p>
+
+<footer>Compiled from a 30-source Oktoberfest.de dossier · verify against the live site nearer the date</footer>
+</main>
+
+<script>
+  function toggleTent(el){ el.classList.toggle('open'); }
+  function jumpTo(id){
+    const el = document.getElementById(id);
+    if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+</script>
+
+</body>
+</html>

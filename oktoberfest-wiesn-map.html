@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oktoberfest Wiesn Map 2026</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+  html,body{margin:0;height:100%}
+  #wrap{position:relative;width:100%;height:100%;min-height:420px}
+  #wiesn{width:100%;height:100%;background:#f5f3ef}
+  .leaflet-container{background:#f5f3ef;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+  .entry-marker,.custom-marker{background:none;border:0}
+  .leaflet-interactive{cursor:pointer}
+  .leaflet-control-attribution{font-size:10px}
+
+  .leaflet-popup-content-wrapper{border-radius:5px;box-shadow:0 3px 14px rgba(0,0,0,.28)}
+  .leaflet-popup-content{margin:10px 13px;font-size:13px;line-height:1.4}
+  .pn{margin:0;font-weight:700;font-size:13.5px;color:#1a1a1a}
+  .pk{margin:2px 0 0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8a7f70}
+  .pl{margin:3px 0 0;font-size:11.5px;font-weight:700;letter-spacing:.05em;color:#0066CC}
+  .pd{margin:4px 0 0;font-size:12px;color:#555;line-height:1.35}
+  .pa{margin:7px 0 0;font-size:10px;line-height:1.35;color:#8d8579}
+  .pc{margin:3px 0 0;font-size:11px;color:#7a7166}
+  .pw{margin:7px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:11.5px;color:#444}
+  .pw span{white-space:nowrap}
+  .pw b{color:#111}
+  .pp{margin:6px 0 0;font-size:11px;font-weight:700;color:#2f7d4f}
+  .leaflet-popup-content{min-width:210px}
+
+  #status{position:absolute;left:10px;bottom:10px;z-index:800;
+    font:600 11px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    background:rgba(255,255,255,.94);border:1px solid #c9c4bb;border-radius:4px;
+    padding:7px 10px;color:#333;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+  #status[data-bad="1"]{background:#8a1f1a;border-color:#8a1f1a;color:#fff}
+  #hint{position:absolute;right:10px;top:10px;z-index:800;pointer-events:none;
+    display:flex;flex-direction:column;gap:5px;
+    font:600 11px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    background:rgba(255,255,255,.94);border:1px solid #c9c4bb;border-radius:4px;
+    padding:8px 10px;color:#555;transition:opacity .5s ease}
+  #hint b{color:#333;font-weight:700}
+  #hint span{display:flex;align-items:center;gap:6px;font-weight:600}
+  #hint i{width:9px;height:9px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:0 0 auto}
+  #dead{display:none;padding:24px;text-align:center;
+    font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:#444}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="wiesn"></div>
+  <div id="hint">
+    <b>Tap anything for details</b>
+    <span><i style="background:rgb(224,92,74)"></i>Busiest</span>
+    <span><i style="background:rgb(232,163,61)"></i>Moderate</span>
+    <span><i style="background:rgb(130,240,171)"></i>Quieter</span>
+    <span style="color:#8d8579;font-weight:600">Dashed = uncertain rank</span>
+  </div>
+  <div id="status" title="Click to try the next basemap">Loading basemap…</div>
+</div>
+<div id="dead">Leaflet could not load. This file needs cdnjs.cloudflare.com reachable.</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   Theresienwiese map — reproduced from wiesnguide.com/oktoberfest/map
+
+   Pixel coordinates converted to WGS84 by solving the Leaflet tile
+   grid and zoom proxy (EPSG:3857, z16, pane offset 8926274 /
+   5822344), checked against München Hauptbahnhof and Hackerbrücke —
+   both within ~50 m of true position.
+
+   56 polygons, 17 circleMarkers, 13 entrance/station markers.
+   Tent names are attached to their footprints by point-in-polygon
+   test (all 38 matched) and shown on click rather than as permanent
+   labels. Geometry and styling are wiesnguide's work.
+   ══════════════════════════════════════════════════════════════ */
+
+const STYLES  = [{"color":"#cccccc","weight":0.0,"fillColor":"#cccccc","fillOpacity":1.0},{"color":"#666666","weight":1.0,"fillColor":"#ea7c07","fillOpacity":0.8},{"color":"#ea7c07","weight":2.0,"fillColor":"#ea7c07","fillOpacity":1.0},{"color":"#2563eb","weight":1.0,"fillColor":"#2563eb","fillOpacity":0.6}];
+const POLYS   = [{"s":0,"p":[[48.130809,11.54633],[48.130322,11.553175],[48.130022,11.55309],[48.130494,11.54633]]},{"s":0,"p":[[48.135993,11.549635],[48.135936,11.550021],[48.130609,11.548841],[48.130637,11.548433]]},{"s":0,"p":[[48.134948,11.552188],[48.134748,11.552424],[48.134705,11.55236],[48.130423,11.551416],[48.130451,11.55103],[48.134719,11.551952],[48.134962,11.552188]]},{"s":0,"p":[[48.134705,11.549721],[48.13449,11.551931],[48.134304,11.551888],[48.134518,11.549699]]},{"s":0,"p":[[48.133745,11.549506],[48.133516,11.551716],[48.133358,11.551695],[48.133573,11.549463]]},{"s":0,"p":[[48.132685,11.547532],[48.132113,11.553433],[48.131969,11.553433],[48.132542,11.547511]]},{"s":0,"p":[[48.131726,11.547403],[48.131268,11.55236],[48.131139,11.552339],[48.131597,11.547403]]},{"s":0,"p":[[48.129649,11.548347],[48.129463,11.550987],[48.129277,11.550922],[48.129463,11.548305]]},{"s":0,"p":[[48.13038,11.548455],[48.130365,11.548755],[48.129592,11.548648],[48.129463,11.548305]]},{"s":0,"p":[[48.130208,11.55103],[48.130193,11.55133],[48.129033,11.551137],[48.129062,11.550815]]},{"s":0,"p":[[48.134418,11.551051],[48.134418,11.55118],[48.130509,11.550279],[48.130523,11.550171]]},{"s":0,"p":[[48.130738,11.547017],[48.131626,11.54721],[48.131669,11.547318],[48.132556,11.547511],[48.132542,11.547682],[48.130738,11.547296]]},{"s":0,"p":[[48.133487,11.547639],[48.133358,11.549056],[48.133301,11.549056],[48.133444,11.547618]]},{"s":0,"p":[[48.134404,11.547897],[48.134275,11.54927],[48.134218,11.549249],[48.134361,11.547875]]},{"s":0,"p":[[48.135177,11.548111],[48.135048,11.549442],[48.134991,11.54942],[48.135134,11.54809]]},{"s":0,"p":[[48.129463,11.548347],[48.129463,11.548455],[48.126928,11.548069],[48.126942,11.54794]]},{"s":0,"p":[[48.130795,11.546416],[48.130781,11.546352],[48.131912,11.546116],[48.131926,11.54618]]},{"s":0,"p":[[48.130537,11.546352],[48.130509,11.546416],[48.129377,11.545386],[48.12942,11.545343]]},{"s":1,"p":[[48.129248,11.54691],[48.129162,11.547961],[48.128145,11.54779],[48.128203,11.54676]],"names":["TRADITION"]},{"s":1,"p":[[48.130451,11.546931],[48.130394,11.54779],[48.13005,11.547704],[48.130108,11.546888]],"names":["KÄFER"]},{"s":1,"p":[[48.131669,11.546588],[48.131611,11.547189],[48.130752,11.547017],[48.130795,11.546502],[48.131124,11.546566],[48.131139,11.546481]],"names":["SCHÜTZEN"]},{"s":1,"p":[[48.131597,11.547489],[48.131511,11.548412],[48.131282,11.548369],[48.131253,11.548584],[48.130766,11.548476],[48.130795,11.548283],[48.130752,11.548262],[48.130838,11.547339]],"names":["PAULANER"]},{"s":1,"p":[[48.132513,11.547661],[48.132399,11.548841],[48.131754,11.548691],[48.131855,11.547554]],"names":["SCHOTTENHAMEL"]},{"s":1,"p":[[48.13343,11.547639],[48.133344,11.548476],[48.13323,11.548433],[48.133158,11.549013],[48.132671,11.548884],[48.132814,11.547468]],"names":["HACKER"]},{"s":1,"p":[[48.134218,11.547854],[48.134189,11.548197],[48.134318,11.54824],[48.134246,11.548948],[48.134117,11.548905],[48.134089,11.549227],[48.133459,11.549056],[48.133602,11.547747]],"names":["HOFBRÄU"]},{"s":1,"p":[[48.13512,11.548111],[48.134991,11.549399],[48.13439,11.54927],[48.134432,11.548755],[48.134332,11.548734],[48.13439,11.548154],[48.13449,11.548197],[48.134518,11.547961]],"names":["ARMBRUST"]},{"s":1,"p":[[48.135621,11.548648],[48.135549,11.549528],[48.135177,11.549442],[48.135263,11.548562]],"names":["MARSTALL"]},{"s":1,"p":[[48.131282,11.549013],[48.131167,11.550322],[48.130637,11.550193],[48.130752,11.548884]],"names":["LÖWENBRÄU"]},{"s":1,"p":[[48.132227,11.549227],[48.132098,11.550536],[48.131583,11.550407],[48.131697,11.549098]],"names":["BRÄUROSL"]},{"s":1,"p":[[48.133215,11.54942],[48.133086,11.550729],[48.132513,11.550622],[48.132628,11.549292]],"names":["AUGUSTINER"]},{"s":1,"p":[[48.134332,11.549678],[48.134203,11.55103],[48.133731,11.550879],[48.133759,11.550515],[48.133645,11.550472],[48.133716,11.549678],[48.133831,11.549699],[48.13386,11.549571]],"names":["OCHSENBRATEREI"]},{"s":1,"p":[[48.135077,11.549828],[48.134991,11.550751],[48.134604,11.550686],[48.13469,11.549742]],"names":["FISCHER-VRONI"]},{"s":1,"p":[[48.130279,11.549442],[48.130208,11.550515],[48.129864,11.550472],[48.129921,11.549399]],"names":["WEINZELT"]},{"s":1,"p":[[48.128575,11.545815],[48.128518,11.546674],[48.128145,11.546609],[48.128203,11.545773]],"names":["SCHÜTZENLISL"]},{"s":1,"p":[[48.129019,11.545815],[48.128947,11.546738],[48.128561,11.546695],[48.128618,11.545751]],"names":["BOANDLKRAMEREI"]},{"s":3,"p":[[48.131439,11.549034],[48.131396,11.549463],[48.131282,11.549442],[48.131325,11.549013]],"names":["MÜNCHNER STUBN"]},{"s":3,"p":[[48.131382,11.548433],[48.131368,11.548605],[48.131268,11.548584],[48.131282,11.548412]],"names":["FEISINGER'S KAS- UND WEINSTUBN"]},{"s":3,"p":[[48.131454,11.552038],[48.131425,11.552382],[48.131268,11.55236],[48.131296,11.552017]],"names":["FISCH-BÄDA"]},{"s":3,"p":[[48.133502,11.548626],[48.133459,11.549056],[48.133358,11.549034],[48.133401,11.548584]],"names":["HAXNBRATEREI HOCHREITER"]},{"s":3,"p":[[48.131783,11.54824],[48.13174,11.548691],[48.131597,11.548648],[48.13164,11.548219]],"names":["HEINZ WURST- UND HÜHNERBRATEREI"]},{"s":3,"p":[[48.13237,11.549227],[48.132342,11.549528],[48.132227,11.549506],[48.132256,11.549206]],"names":["KALBSBRATEREI"]},{"s":3,"p":[[48.130752,11.55251],[48.130738,11.552875],[48.130351,11.552811],[48.13038,11.552596],[48.130494,11.552618],[48.130523,11.552489]],"names":["HOCHREITER'S ZUR BRATWURST"]},{"s":3,"p":[[48.134404,11.549013],[48.134375,11.54927],[48.134275,11.549249],[48.134304,11.548991]],"names":["METZGER STUBN VINZENZMURR"]},{"s":3,"p":[[48.13343,11.550944],[48.133401,11.551158],[48.133072,11.551073],[48.133086,11.550879]],"names":["HEIMER ENTEN- UND HÜHNERBRATEREI"]},{"s":3,"p":[[48.133559,11.549506],[48.133516,11.550043],[48.133358,11.550021],[48.13343,11.549463]],"names":["AMMER HÜHNER- UND ENTENBRATEREI"]},{"s":3,"p":[[48.129406,11.549056],[48.129377,11.549335],[48.128933,11.549249],[48.128962,11.54897]],"names":["MÜNCHNER KNÖDELEI"]},{"s":3,"p":[[48.130079,11.552339],[48.130065,11.552575],[48.129807,11.552532],[48.129835,11.552274]],"names":["WILDSTUBEN"]},{"s":3,"p":[[48.133989,11.55221],[48.133946,11.552703],[48.133774,11.552639],[48.133817,11.552167]],"names":["WIRTSHAUS IM SCHICHTL"]},{"s":3,"p":[[48.133473,11.550386],[48.13343,11.550815],[48.133187,11.550772],[48.133215,11.550343]],"names":["BODOS CAFÉZELT & COCKTAILBAR"]},{"s":3,"p":[[48.130867,11.550364],[48.130838,11.550665],[48.130509,11.550579],[48.130537,11.5503]],"names":["CAFÉ KAISERSCHMARRN"]},{"s":3,"p":[[48.132227,11.550686],[48.132213,11.550944],[48.131941,11.550879],[48.131969,11.550622]],"names":["CAFÉ THERES'"]},{"s":3,"p":[[48.134246,11.54897],[48.134218,11.549249],[48.134103,11.549206],[48.134132,11.548948]],"names":["SCHIEBL'S KAFFEEHAFERL"]},{"s":3,"p":[[48.134432,11.552296],[48.134418,11.552596],[48.134261,11.552553],[48.134289,11.552253]],"names":["WIESN GUGLHUPF"]},{"s":3,"p":[[48.133344,11.548562],[48.133301,11.549034],[48.133172,11.549013],[48.13323,11.548541]],"names":["GOLDENER HAHN"]},{"s":3,"p":[[48.132714,11.54839],[48.132657,11.548884],[48.132556,11.548862],[48.132614,11.548369]],"names":["HÜHNER- UND ENTENBRATEREI POSCHNER"]},{"s":3,"p":[[48.131497,11.548455],[48.131482,11.548626],[48.131382,11.548605],[48.131396,11.548433]],"names":["GLÖCKLE WIRT"]}];
+const CIRCLES = [{"s":2,"c":[48.128675,11.547318],"r":4.0,"name":"TRADITION"},{"s":2,"c":[48.130222,11.547339],"r":4.0,"name":"KÄFER"},{"s":2,"c":[48.13121,11.546803],"r":4.0,"name":"SCHÜTZEN"},{"s":2,"c":[48.131167,11.54794],"r":4.0,"name":"PAULANER"},{"s":2,"c":[48.132184,11.548154],"r":4.0,"name":"SCHOTTENHAMEL"},{"s":2,"c":[48.133072,11.548154],"r":4.0,"name":"HACKER"},{"s":2,"c":[48.133888,11.548519],"r":4.0,"name":"HOFBRÄU"},{"s":2,"c":[48.134719,11.548626],"r":4.0,"name":"ARMBRUST"},{"s":2,"c":[48.135406,11.549077],"r":4.0,"name":"MARSTALL"},{"s":2,"c":[48.130967,11.549571],"r":4.0,"name":"LÖWENBRÄU"},{"s":2,"c":[48.131912,11.549807],"r":4.0,"name":"BRÄUROSL"},{"s":2,"c":[48.132914,11.550043],"r":4.0,"name":"AUGUSTINER"},{"s":2,"c":[48.134017,11.550257],"r":4.0,"name":"OCHSENBRATEREI"},{"s":2,"c":[48.134862,11.550279],"r":4.0,"name":"FISCHER-VRONI"},{"s":2,"c":[48.130065,11.549978],"r":4.0,"name":"WEINZELT"},{"s":2,"c":[48.128375,11.546223],"r":4.0,"name":"SCHÜTZENLISL"},{"s":2,"c":[48.12879,11.546245],"r":4.0,"name":"BOANDLKRAMEREI"}];
+const MARKS   = [{"cls":"entry-marker","name":"P2","lat":48.13595,"lng":11.54985,"tierName":"Busiest","fill":"rgb(224,92,74)","txt":"#fff","near":"Theresienwiese","nearM":250,"rank":2,"conf":"High","note":"Official Haupteingang, opening onto Wirtsbudenstraße. Also takes Hackerbrücke S-Bahn arrivals.","pick":false,"walk":[["Hofbräu",240],["Paulaner",550],["Löwenbräu",560],["Käfer",660],["Schottenhamel",440]]},{"cls":"entry-marker","name":"P13","lat":48.13194,"lng":11.54614,"tierName":"Quieter","fill":"rgb(130,240,171)","txt":"#000","near":"Schwanthalerhöhe","nearM":420,"rank":5,"conf":"Moderate","note":"Bavaria side, Schwanthalerhöhe approach. Käfer sends its Schwanthalerhöhe arrivals here.","pick":true,"walk":[["Hofbräu",290],["Paulaner",180],["Löwenbräu",280],["Käfer",210],["Schottenhamel",150]]},{"cls":"entry-marker","name":"P5","lat":48.13485,"lng":11.5523,"tierName":"Busiest","fill":"rgb(224,92,74)","txt":"#fff","near":"Theresienwiese","nearM":150,"rank":1,"conf":"High","note":"Theresienwiese U4/U5 funnel. Munich's own guidance flags this station as the most crowded.","pick":false,"walk":[["Hofbräu",300],["Paulaner",520],["Löwenbräu",480],["Käfer",630],["Schottenhamel",430]]},{"cls":"entry-marker","name":"P7","lat":48.13204,"lng":11.5535,"tierName":"Moderate","fill":"rgb(232,163,61)","txt":"#000","near":"Goetheplatz","nearM":440,"rank":4,"conf":"Low","note":"Eastern side, water point. Large pedestrian catchment once people are circulating.","pick":false,"walk":[["Hofbräu",430],["Paulaner",410],["Löwenbräu",310],["Käfer",500],["Schottenhamel",390]]},{"cls":"entry-marker","name":"P8","lat":48.13018,"lng":11.5532,"tierName":"Moderate","fill":"rgb(232,163,61)","txt":"#000","near":"Goetheplatz","nearM":390,"rank":3,"conf":"Low","note":"Matthias-Pschorr-Straße. Service point, water and luggage storage. Order against P7 is unresolved.","pick":false,"walk":[["Hofbräu",550],["Paulaner",390],["Löwenbräu",280],["Käfer",440],["Schottenhamel",430]]},{"cls":"entry-marker","name":"P12","lat":48.12941,"lng":11.54534,"tierName":"Quieter","fill":"rgb(130,240,171)","txt":"#000","near":"Schwanthalerhöhe","nearM":570,"rank":7,"conf":"High","note":"Southern/western side. Käfer-recommended and the best gate for the Oide Wiesn.","pick":false,"walk":[["Hofbräu",570],["Paulaner",280],["Löwenbräu",360],["Käfer",170],["Schottenhamel",370]]},{"cls":"entry-marker","name":"P10","lat":48.1269,"lng":11.548,"tierName":"Quieter","fill":"rgb(130,240,171)","txt":"#000","near":"Poccistraße","nearM":240,"rank":6,"conf":"High","note":"Käfer-recommended, but the furthest gate from the large tents.","pick":false,"walk":[["Hofbräu",790],["Paulaner",470],["Löwenbräu",470],["Käfer",380],["Schottenhamel",580]]},{"cls":"custom-marker","name":"U","lat":48.12976,"lng":11.55841,"name2":"Goetheplatz","lines":"U3 · U6","note":"East side","approx":true},{"cls":"custom-marker","name":"U","lat":48.13611,"lng":11.55315,"name2":"Theresienwiese","lines":"U4 · U5","note":"Closest station — busiest at peak times","approx":false},{"cls":"custom-marker","name":"U","lat":48.1257,"lng":11.55073,"name2":"Poccistraße","lines":"U3 · U6","note":"South end, near the Oide Wiesn","approx":true},{"cls":"custom-marker","name":"U","lat":48.13375,"lng":11.54116,"name2":"Schwanthalerhöhe","lines":"U4 · U5","note":"North-west, usually quieter","approx":false},{"cls":"custom-marker","name":"S","lat":48.14145,"lng":11.54843,"name2":"Hackerbrücke","lines":"S1–S8","note":"North of the grounds, ~12 min walk","approx":false},{"cls":"custom-marker","name":"S","lat":48.14029,"lng":11.55929,"name2":"Hauptbahnhof","lines":"S1–S8 · U1 U2 U4 U5","note":"Main station, airport trains arrive here","approx":false}];
+
+/* ── Basemap ───────────────────────────────────────────────────
+   Carto's basemaps now need an API key, which is why the original
+   site's tiles work for them and not for us. The providers below
+   need no key. For the exact grey basemap the original uses,
+   register a free key at carto.com and paste it here.           */
+const CARTO_KEY = '';
+
+const ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+           + ' · plan from <a href="https://wiesnguide.com/oktoberfest/map">wiesnguide.com</a>';
+
+const PROVIDERS = [
+  {n:'Esri Light Grey',
+   u:'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+   o:{maxNativeZoom:16, maxZoom:19, attribution:ATTR + ' · tiles &copy; Esri'}},
+  {n:'OpenStreetMap',
+   u:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+   o:{maxZoom:19, attribution:ATTR}},
+  {n:'OSM Germany',
+   u:'https://tile.openstreetmap.de/{z}/{x}/{y}.png',
+   o:{maxZoom:18, attribution:ATTR}}
+];
+
+if (CARTO_KEY){
+  PROVIDERS.unshift({n:'Carto Positron',
+    u:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?api_key=' + CARTO_KEY,
+    o:{subdomains:'abcd', maxZoom:20,
+       attribution:ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>'}});
+}
+
+if (typeof L === 'undefined'){
+  document.getElementById('wrap').style.display='none';
+  document.getElementById('dead').style.display='block';
+} else {
+
+const map = L.map('wiesn', {zoomControl:true, scrollWheelZoom:false});
+const el  = document.getElementById('status');
+
+let idx = -1, layer = null;
+const say = (m,bad) => { el.textContent=m; el.dataset.bad = bad?'1':'0'; };
+
+function useProvider(i){
+  if (layer){ map.removeLayer(layer); layer=null; }
+  idx = i;
+  if (idx >= PROVIDERS.length){ say('No basemap reachable — plan only', true); return; }
+  const p = PROVIDERS[idx];
+  let good=0, bad=0, settled=false;
+  say('Trying ' + p.n + '…');
+  layer = L.tileLayer(p.u, p.o);
+  layer.on('tileload', () => { if (++good===1 && !settled){ settled=true; say(p.n); } });
+  layer.on('tileerror', () => { if (!settled && good===0 && ++bad>=4){ settled=true; useProvider(idx+1); } });
+  layer.addTo(map);
+}
+el.addEventListener('click', () => useProvider(idx+1 >= PROVIDERS.length ? 0 : idx+1));
+
+/* ── Ground plan ──────────────────────────────────────────────── */
+const esc = t => String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const base = {stroke:true, lineCap:'round', lineJoin:'round', fillRule:'evenodd'};
+
+const card = (names, kind) =>
+  names.map(n=>`<p class="pn">${esc(n)}</p>`).join('') + `<p class="pk">${esc(kind)}</p>`;
+
+const gateCard = m => {
+  const tone = m.tierName==='Busiest' ? '#c0392b'
+             : m.tierName==='Moderate' ? '#b8791d' : '#2f7d4f';
+  return `<p class="pn">Entrance ${esc(m.name)}${m.pick ? ' ★' : ''}</p>`
+   + `<p class="pl" style="color:${tone}">${esc(m.tierName)} · ${m.rank} of 7</p>`
+   + `<p class="pc">Confidence in this rank: ${esc(m.conf.toLowerCase())}</p>`
+   + `<p class="pd">${esc(m.note)}</p>`
+   + `<p class="pw">`
+   +   m.walk.map(w=>`<span>${esc(w[0])} <b>${w[1]}m</b></span>`).join('')
+   + `</p>`
+   + `<p class="pd">Nearest station ${esc(m.near)}, about ${m.nearM} m.</p>`
+   + (m.pick ? `<p class="pp">Shortest walk to the tents on your list</p>` : '')
+   + `<p class="pa">Ranking blends station geometry with your research notes. No measured footfall data exists for individual gates.</p>`;
+};
+
+const stationCard = m =>
+  `<p class="pn">${esc(m.name2)}</p>`
+  + `<p class="pl">${esc(m.lines)}</p>`
+  + `<p class="pd">${esc(m.note)}</p>`
+  + (m.approx ? '<p class="pa">Marker position approximate</p>' : '');
+
+const KIND = {1:'Large tent', 3:'Small tent'};
+
+POLYS.forEach(s => {
+  const named = !!s.names;
+  const shape = L.polygon(s.p, Object.assign({}, base, STYLES[s.s],
+    {interactive: named}));            // streets stay click-through
+  if (named){
+    shape.bindPopup(card(s.names, KIND[s.s] || 'Tent'));
+    const w = (STYLES[s.s].weight || 0);
+    shape.on('mouseover', () => shape.setStyle({weight: w + 1.5}));
+    shape.on('mouseout',  () => shape.setStyle({weight: w}));
+  }
+  shape.addTo(map);
+});
+
+CIRCLES.forEach(c => {
+  const m = L.circleMarker(c.c, Object.assign({}, base, STYLES[c.s], {radius:c.r}));
+  if (c.name) m.bindPopup(card([c.name], 'Large tent'));
+  m.addTo(map);
+});
+
+/* Entrances and stations keep their symbols — they are not names */
+const ICON = {
+  'entry-marker': (n,m) => ({className:'entry-marker', iconSize:[24,24], iconAnchor:[12,12],
+    html:'<div style="width:24px;height:24px;background-color:'+(m.fill||'rgb(130,240,171)')+';'
+       + 'border:2px '+(m.conf==='Low'?'dashed rgba(255,255,255,.95)':'solid white')+';border-radius:50%;'
+       + 'display:flex;align-items:center;'
+       + 'justify-content:center;box-shadow:0 2px 4px rgba(0,0,0,0.3);color:'+(m.txt||'#000')+';'
+       + 'font-size:9px;font-weight:bold;">'+esc(n)+'</div>'}),
+  'custom-marker': (n,m) => ({className:'custom-marker', iconSize:[20,20], iconAnchor:[10,10],
+    html:'<div style="width:20px;height:20px;background-color:#0066CC;'
+       + 'border:2px solid white;border-radius:50%;display:flex;align-items:center;'
+       + 'justify-content:center;color:white;font-size:12px;font-weight:bold;">'+esc(n)+'</div>'})
+};
+MARKS.forEach(m => {
+  const mk = L.marker([m.lat,m.lng],{
+    title: m.cls === 'custom-marker' ? m.name2 + ' (' + m.lines + ')' : 'Entrance ' + m.name,
+    icon: L.divIcon(ICON[m.cls](m.name, m))
+  });
+  mk.bindPopup(m.cls === 'custom-marker' ? stationCard(m) : gateCard(m));
+  mk.addTo(map);
+});
+
+map.fitBounds(L.latLngBounds(POLYS.flatMap(s => s.p)), {padding:[24,24]});
+useProvider(0);
+
+/* Fade the hint once the user has clicked something */
+const hint = document.getElementById('hint');
+map.once('popupopen', () => { hint.querySelector('b').remove(); });
+
+const resize = () => map.invalidateSize({animate:false});
+window.addEventListener('resize', resize);
+window.addEventListener('load', resize);
+setTimeout(resize, 300);
+if (window.ResizeObserver) new ResizeObserver(resize).observe(document.getElementById('wiesn'));
+}
+</script>
+</body>
+</html>

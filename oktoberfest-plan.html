@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oktoberfest Weekend — 19–20 Sep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#16213E;
+    --navy-soft:#243257;
+    --cream:#F6EFDD;
+    --gold:#E3A73F;
+    --gold-deep:#C4872A;
+    --brown:#6B4226;
+    --red:#A63D40;
+    --white:#FFFFFF;
+    --line:rgba(22,33,62,0.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--cream);
+    color:var(--navy);
+    font-family:'Work Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:60px;
+  }
+  .diamond-band{
+    height:14px;
+    width:100%;
+    background:
+      linear-gradient(45deg, var(--navy) 25%, transparent 25%, transparent 75%, var(--navy) 75%) 0 0/28px 28px,
+      linear-gradient(45deg, var(--navy) 25%, transparent 25%, transparent 75%, var(--navy) 75%) 14px 14px/28px 28px;
+    background-color:var(--cream);
+  }
+  header.hero{
+    padding:32px 20px 22px;
+    text-align:center;
+    position:relative;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--brown);
+    margin-bottom:8px;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:clamp(30px, 8vw, 42px);
+    line-height:1.05;
+    margin:0 0 6px;
+    letter-spacing:-0.01em;
+  }
+  .hero-sub{
+    font-size:14px;
+    color:var(--navy-soft);
+    opacity:0.75;
+    max-width:340px;
+    margin:0 auto;
+  }
+
+  /* Day tabs styled like ticket stubs */
+  .tabs{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+    padding:18px 20px 4px;
+    max-width:520px;
+    margin:0 auto;
+  }
+  .tab{
+    background:var(--white);
+    border:2px solid var(--navy);
+    border-radius:10px;
+    padding:10px 8px;
+    text-align:center;
+    cursor:pointer;
+    font-family:'IBM Plex Mono', monospace;
+    position:relative;
+    transition:transform 0.15s ease, background 0.2s ease, color 0.2s ease;
+  }
+  .tab .day-label{
+    display:block;
+    font-size:10px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    opacity:0.65;
+    white-space:nowrap;
+  }
+  .tab .day-name{
+    display:block;
+    font-family:'Fraunces', serif;
+    font-size:17px;
+    font-weight:600;
+    margin-top:2px;
+    white-space:nowrap;
+  }
+  .tab.active{
+    background:var(--navy);
+    color:var(--cream);
+    transform:translateY(-2px);
+    box-shadow:0 6px 0 var(--navy-soft);
+  }
+  .tab.active .day-label{opacity:0.7; color:var(--gold);}
+  .tab:not(.active):active{transform:scale(0.97);}
+
+  main{
+    max-width:520px;
+    margin:0 auto;
+    padding:22px 20px 10px;
+  }
+  .day-panel{display:none;}
+  .day-panel.active{display:block; animation:fadeIn 0.35s ease;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  /* Timeline — clickable step cards */
+  .timeline{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin:16px 0 26px;
+  }
+  .t-item{
+    display:flex;
+    align-items:flex-start;
+    gap:13px;
+    background:var(--white);
+    border:2px solid var(--navy);
+    border-radius:14px;
+    padding:13px 15px;
+    cursor:pointer;
+    transition:transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease, background 0.2s ease;
+  }
+  .t-item:hover{
+    transform:translateY(-2px);
+    box-shadow:0 4px 0 rgba(22,33,62,0.18);
+  }
+  .t-item:active{
+    transform:translateY(0);
+    box-shadow:none;
+  }
+  .t-item.done{
+    opacity:0.5;
+  }
+  .t-item.done .t-icon{
+    background:var(--navy);
+  }
+  .t-icon{
+    flex-shrink:0;
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    background:var(--cream);
+    border:2px solid var(--navy);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:18px;
+    line-height:1;
+  }
+  .t-time{
+    display:block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13.5px;
+    color:var(--navy);
+    font-weight:600;
+    margin-bottom:3px;
+  }
+  .t-item.done .t-time{
+    text-decoration:line-through;
+  }
+  .t-what{
+    font-size:15.5px;
+    line-height:1.4;
+  }
+  .t-info-toggle{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:17px;
+    height:17px;
+    border-radius:50%;
+    background:var(--navy);
+    color:var(--cream);
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:11px;
+    margin-left:5px;
+    cursor:pointer;
+    vertical-align:middle;
+    flex-shrink:0;
+  }
+  .t-extra{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height 0.35s ease;
+    font-size:13px;
+    color:var(--navy-soft);
+    opacity:0.9;
+    line-height:1.5;
+  }
+  .t-extra.open{
+    max-height:400px;
+    margin-top:8px;
+  }
+  .step-phase{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.09em;
+    color:var(--brown);
+    opacity:0.8;
+    margin:6px 0 -2px 3px;
+  }
+  .step-phase:first-child{margin-top:0;}
+
+  h2.section-title{
+    font-family:'Fraunces', serif;
+    font-size:22px;
+    font-weight:600;
+    margin:0 0 4px;
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+  }
+  h2.section-title .flag{
+    display:inline-block;
+    width:0; height:0;
+    border-left:8px solid transparent;
+    border-right:8px solid transparent;
+    border-top:12px solid var(--red);
+  }
+  .section-note{
+    font-size:14px;
+    color:var(--navy-soft);
+    opacity:0.8;
+    margin-bottom:14px;
+    line-height:1.5;
+  }
+
+  /* Coaster cards for tent choices */
+  .coaster-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:11px;
+    margin-bottom:22px;
+    align-items:start;
+  }
+  @media (max-width:380px){
+    .coaster-row{grid-template-columns:1fr;}
+  }
+  .coaster{
+    background:var(--white);
+    border:2px solid var(--navy);
+    border-radius:14px;
+    padding:13px 14px;
+    cursor:pointer;
+    position:relative;
+    transition:box-shadow 0.18s ease, transform 0.15s ease;
+  }
+  .coaster:hover{
+    transform:translateY(-2px);
+    box-shadow:0 4px 0 rgba(22,33,62,0.16);
+  }
+  .coaster:active{
+    transform:translateY(0);
+    box-shadow:none;
+  }
+  .coaster.primary{
+    background:var(--gold);
+    border-color:var(--gold-deep);
+  }
+  .coaster-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+  }
+  .coaster-icon{
+    flex-shrink:0;
+    width:30px;
+    height:30px;
+    border-radius:50%;
+    background:var(--cream);
+    border:1.5px solid var(--navy);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:14px;
+  }
+  .coaster.primary .coaster-icon{background:var(--white);}
+  .coaster-head-text{flex:1; min-width:0;}
+  .coaster-rank{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:var(--brown);
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    line-height:1.3;
+  }
+  .coaster.primary .coaster-rank{color:var(--navy);}
+  .coaster-title{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:16px;
+    margin:2px 0 0;
+    line-height:1.2;
+  }
+  .coaster-toggle{
+    font-size:18px;
+    line-height:1;
+    color:var(--navy);
+    transition:transform 0.25s ease;
+    flex-shrink:0;
+  }
+  .coaster.open .coaster-toggle{transform:rotate(45deg);}
+  .coaster-stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:1px;
+    background:rgba(22,33,62,0.15);
+    border-radius:8px;
+    overflow:hidden;
+    margin:10px 0 0;
+  }
+  .coaster.primary .coaster-stats{background:rgba(22,33,62,0.22);}
+  .coaster-stats .stat{
+    background:var(--white);
+    padding:5px 3px;
+    text-align:center;
+  }
+  .coaster.primary .coaster-stats .stat{background:rgba(255,255,255,0.55);}
+  .coaster-stats .stat-label{
+    display:block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:7.5px;
+    text-transform:uppercase;
+    color:var(--brown);
+    opacity:0.85;
+  }
+  .coaster-stats .stat-value{
+    display:block;
+    font-size:10.5px;
+    font-weight:600;
+    margin-top:1px;
+    line-height:1.15;
+  }
+  .coaster-stats .stat.cash .stat-value{color:var(--red);}
+  .coaster-stats .stat.card .stat-value{color:var(--gold-deep);}
+  .coaster.primary .coaster-stats .stat.card .stat-value{color:var(--navy-soft);}
+  .coaster-body{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height 0.3s ease;
+    font-size:12.5px;
+    line-height:1.42;
+  }
+  .coaster.open .coaster-body{max-height:260px; margin-top:8px;}
+  .coaster-body p{margin:0;}
+
+  /* Reservation ticket for Sunday */
+  .ticket{
+    background:var(--white);
+    border:2px solid var(--navy);
+    border-radius:12px;
+    padding:18px;
+    position:relative;
+    margin-bottom:22px;
+    background-image:radial-gradient(circle, var(--cream) 6px, transparent 6px);
+    background-position:-9px 50%, calc(100% + 9px) 50%;
+    background-size:18px 18px;
+    background-repeat:no-repeat;
+  }
+  .ticket::after{
+    content:'';
+    position:absolute;
+    left:16px; right:16px; top:52%;
+    border-top:2px dashed var(--line);
+  }
+  .ticket-top{padding-bottom:14px;}
+  .ticket-bottom{padding-top:16px;}
+  .ticket-status{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:#DDEFE2;
+    color:#1F6B3A;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    padding:4px 10px;
+    border-radius:20px;
+    font-weight:500;
+  }
+  .ticket-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-top:12px;
+    font-size:13.5px;
+  }
+  .ticket-grid .label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    opacity:0.6;
+    letter-spacing:0.05em;
+  }
+  .ticket-grid .value{font-weight:500; margin-top:1px;}
+
+  /* Turnover window callout */
+  .callout{
+    border:2px dashed var(--red);
+    border-radius:12px;
+    padding:14px 16px;
+    margin-bottom:22px;
+    background:rgba(166,61,64,0.05);
+  }
+  .callout-title{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:16px;
+    color:var(--red);
+    margin:0 0 6px;
+  }
+  .callout p{font-size:13.5px; line-height:1.5; margin:0 0 6px;}
+  .block{
+    margin-bottom:24px;
+  }
+  .block-header{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:8px;
+  }
+  .block-time{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:15px;
+    font-weight:500;
+    color:var(--navy);
+  }
+  .block-odds{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    padding:3px 9px;
+    border-radius:20px;
+    white-space:nowrap;
+  }
+  .odds-tough{background:rgba(166,61,64,0.12); color:var(--red);}
+  .odds-improving{background:rgba(227,167,63,0.18); color:var(--gold-deep);}
+  .odds-best{background:var(--navy); color:var(--gold);}
+  .odds-closed{background:rgba(36,50,87,0.12); color:var(--navy-soft);}
+  .block-note{
+    font-size:13px;
+    color:var(--navy-soft);
+    opacity:0.8;
+    margin:0 0 10px;
+    line-height:1.45;
+  }
+
+  /* Turnover strategy bar */
+  .strategy{
+    background:var(--white);
+    border:2px solid var(--navy);
+    border-radius:16px;
+    padding:12px 14px;
+    margin-bottom:22px;
+  }
+  .strategy-top{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  .strategy-icon{
+    flex-shrink:0;
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    background:var(--cream);
+    border:2px solid var(--navy);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:16px;
+  }
+  .strategy-eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9.5px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--brown);
+    margin:0 0 2px;
+  }
+  .strategy-hero{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .hero-num{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:21px;
+    color:var(--navy);
+    line-height:1;
+    letter-spacing:-0.01em;
+  }
+  .hero-label{
+    font-size:12px;
+    color:var(--navy-soft);
+    opacity:0.75;
+  }
+  .strategy-sub{
+    font-size:12.5px;
+    color:var(--navy-soft);
+    opacity:0.8;
+    margin:0 0 10px;
+    line-height:1.45;
+  }
+  .turnover-track{
+    display:flex;
+    height:18px;
+    border-radius:6px;
+    overflow:hidden;
+    border:1px solid var(--navy);
+  }
+  .turnover-seg{
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:7.5px;
+    font-weight:600;
+    letter-spacing:0.02em;
+    text-transform:uppercase;
+  }
+  .seg-tough{background:rgba(166,61,64,0.18); color:var(--red);}
+  .seg-improving{background:rgba(227,167,63,0.4); color:var(--brown);}
+  .seg-best{background:var(--gold); color:var(--navy);}
+  .seg-closing{background:rgba(36,50,87,0.12); color:var(--navy-soft);}
+  .turnover-labels{
+    display:flex;
+    justify-content:space-between;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:8.5px;
+    color:var(--brown);
+    opacity:0.75;
+    margin-top:6px;
+    padding:0 1px;
+  }
+  .strategy-steps{
+    list-style:none;
+    margin:18px 0 0;
+    padding:0;
+  }
+  .strategy-steps li{
+    display:flex;
+    gap:10px;
+    align-items:baseline;
+    padding:8px 0;
+    border-top:1px solid rgba(246,239,221,0.14);
+    font-size:12.5px;
+    line-height:1.4;
+  }
+  .strategy-steps li:first-child{border-top:none;}
+  .strategy-steps li::before{
+    content:'→';
+    flex-shrink:0;
+    color:var(--gold);
+    font-weight:700;
+  }
+  .strategy-steps .step-time{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    color:var(--gold);
+    white-space:nowrap;
+  }
+
+  .prime{
+    border:none;
+    border-radius:16px;
+    padding:18px 18px 16px;
+    margin-bottom:20px;
+    background:var(--navy);
+    color:var(--cream);
+    position:relative;
+    overflow:hidden;
+  }
+  .prime::before{
+    content:'5PM';
+    position:absolute;
+    right:-8px;
+    top:-14px;
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:64px;
+    color:rgba(227,167,63,0.16);
+    letter-spacing:-0.02em;
+  }
+  .prime-title{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:17px;
+    color:var(--gold);
+    margin:0 0 6px;
+    position:relative;
+  }
+  .prime p{
+    font-size:13.5px;
+    line-height:1.5;
+    margin:0 0 10px;
+    opacity:0.9;
+    position:relative;
+  }
+  .prime-pick{
+    display:inline-flex;
+    align-items:baseline;
+    gap:6px;
+    background:rgba(227,167,63,0.14);
+    border:1px solid rgba(227,167,63,0.4);
+    border-radius:8px;
+    padding:8px 12px;
+    position:relative;
+  }
+  .prime-pick .label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    opacity:0.7;
+  }
+  .prime-pick .tent-name{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:15px;
+  }
+
+  /* checklist */
+  .checklist-group{margin-bottom:20px;}
+  .checklist-group:last-child{margin-bottom:0;}
+  .checklist-group-title{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--brown);
+    margin:0 0 6px;
+  }
+  .checklist{list-style:none; margin:0; padding:0;}
+  .checklist li{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    padding:11px 0;
+    border-bottom:1px solid var(--line);
+    font-size:14px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .checklist li:last-child{border-bottom:none;}
+  .item-note{
+    display:block;
+    font-size:12.5px;
+    color:var(--navy-soft);
+    opacity:0.7;
+    margin-top:3px;
+    line-height:1.4;
+  }
+  .checkbox{
+    flex-shrink:0;
+    width:19px; height:19px;
+    border:2px solid var(--navy);
+    border-radius:5px;
+    margin-top:1px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:background 0.2s ease;
+  }
+  .checkbox::after{
+    content:'';
+    width:9px; height:5px;
+    border-left:2px solid var(--cream);
+    border-bottom:2px solid var(--cream);
+    transform:rotate(-45deg) translateY(-1px);
+    opacity:0;
+  }
+  li.checked .checkbox{background:var(--navy);}
+  li.checked .checkbox::after{opacity:1;}
+  li.checked .item-text{opacity:0.55; text-decoration:line-through;}
+
+  footer{
+    text-align:center;
+    padding:20px 20px 0;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--brown);
+    opacity:0.7;
+  }
+</style>
+</head>
+<body>
+
+<div class="diamond-band"></div>
+
+<header class="hero">
+  <div class="eyebrow">Wiesn · 19–20 September</div>
+  <h1>Two Days,<br>Ten Steins</h1>
+  <p class="hero-sub">Saturday's a hunt for a table. Sunday's already sorted.</p>
+</header>
+
+<div class="tabs">
+  <div class="tab active" data-day="sat" onclick="showDay('sat')">
+    <span class="day-label">Sat 19 Sep</span>
+    <span class="day-name">Walk-in</span>
+  </div>
+  <div class="tab" data-day="satalt" onclick="showDay('satalt')">
+    <span class="day-label">Sat 19 Sep</span>
+    <span class="day-name">Alt. Plan</span>
+  </div>
+  <div class="tab" data-day="sun" onclick="showDay('sun')">
+    <span class="day-label">Sun 20 Sep</span>
+    <span class="day-name">Reserved</span>
+  </div>
+  <div class="tab" data-day="sunalt" onclick="showDay('sunalt')">
+    <span class="day-label">Sun 20 Sep</span>
+    <span class="day-name">Alt. Plan</span>
+  </div>
+</div>
+
+<main>
+
+  <!-- SATURDAY -->
+  <section class="day-panel active" id="panel-sat">
+
+    <h2 class="section-title"><span class="flag"></span>Getting there</h2>
+    <div class="timeline">
+      <div class="step-phase">Arrival</div>
+      <div class="t-item" data-sid="sat-1" onclick="toggleStep(this)"><div class="t-icon">✈️</div><div><div class="t-time">10:20</div><div class="t-what">Land MUC</div></div></div>
+      <div class="t-item" data-sid="sat-2" onclick="toggleStep(this)"><div class="t-icon">🛂</div><div><div class="t-time">10:20–11:00</div><div class="t-what">Passport control + bags — buffer built in for a group of 10</div></div></div>
+      <div class="step-phase">Into Munich</div>
+      <div class="t-item" data-sid="sat-3" onclick="toggleStep(this)"><div class="t-icon">🚆</div><div><div class="t-time">11:00–11:45</div><div class="t-what">S1 or S8 — whichever leaves first — to Hauptbahnhof, ~40–45 min. 2× Airport-City-Day-Ticket Gruppe covers all 10 (€65.20 total, €6.52pp)<span class="t-info-toggle" onclick="event.stopPropagation(); toggleInfo(this)">i</span><div class="t-extra">S8 is usually a few minutes quicker (~40–41 min) than S1 (~44 min), but both run every ~20 min, so it's a ~10 min combined frequency — don't wait for S8 specifically, just take whichever comes first. The station sits on Level 02 beneath the Munich Airport Center, serving both terminals. Each Gruppe ticket covers up to 5 adults for unlimited travel across zones M–5 until 6am the next day — you need two for a group of 10. This is the simplest good-value option for a group this size, not necessarily the single cheapest fare possible in every scenario. At the machine: select "Airport-City-Day-Ticket Gruppe" and buy two — no German needed. In person: <em>"Zweimal ein Airport-City-Day-Ticket Gruppe, bitte."</em></div></div></div></div>
+      <div class="step-phase">4You Hostel</div>
+      <div class="t-item" data-sid="sat-4" onclick="toggleStep(this)"><div class="t-icon">🎒</div><div><div class="t-time">11:45–12:20</div><div class="t-what">4You Hostel (Hirtenstraße 18, 80335 München-Maxvorstadt) — check in, drop bags in the bag room, change into Lederhosen</div></div></div>
+      <div class="step-phase">To the Wiesn</div>
+      <div class="t-item" data-sid="sat-5" onclick="toggleStep(this)"><div class="t-icon">🚶</div><div><div class="t-time">12:20–12:35</div><div class="t-what">Walk to the Wiesn (15 min)</div></div></div>
+      <div class="t-item" data-sid="sat-6" onclick="toggleStep(this)"><div class="t-icon">📍</div><div><div class="t-time">12:35</div><div class="t-what">Arrive at the grounds</div></div></div>
+    </div>
+
+    <h2 class="section-title"><span class="flag"></span>Where to drink</h2>
+    <p class="section-note">Priority order in every block: <strong>sit → stand → garden</strong>. Tap an option for the plan. Move as one group, no splitting.</p>
+
+    <div class="strategy">
+      <div class="strategy-top">
+        <div class="strategy-icon">🎯</div>
+        <div>
+          <div class="strategy-eyebrow">Best chance of an empty table</div>
+          <div class="strategy-hero">
+            <span class="hero-num">3–4PM</span>
+            <span class="hero-label">not 5pm</span>
+          </div>
+        </div>
+      </div>
+      <div class="turnover-track">
+        <div class="turnover-seg seg-tough" style="flex:2.5;">None free</div>
+        <div class="turnover-seg seg-best" style="flex:1;">Most free</div>
+        <div class="turnover-seg seg-closing" style="flex:2;">Closed</div>
+        <div class="turnover-seg seg-improving" style="flex:1;">Reopens</div>
+      </div>
+      <div class="turnover-labels">
+        <span>12:30</span>
+        <span>15:00</span>
+        <span>16:00</span>
+        <span>18:00</span>
+        <span>19:00+</span>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-header">
+        <span class="block-time">12:30 – 3:00</span>
+        <span class="block-odds odds-tough">Toughest odds</span>
+      </div>
+      <p class="block-note">Tables have mostly been claimed by reservations since mid-morning. A seat here is a long shot — standing or the garden is the realistic move.</p>
+      <div class="coaster-row">
+        <div class="coaster" onclick="toggleCoaster(this)">
+          <div class="coaster-head">
+            <div class="coaster-icon">🏹</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Worth a look</div>
+              <div class="coaster-title">Armbrustschützenzelt</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">5,820</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">1,600</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.90</span></div>
+          </div>
+          <div class="coaster-body">
+            <p>Long shot this early, but genuinely multi-generational — regulars, shooting clubs, Bavarian ice hockey fans — rather than tourist-swamped. Founded 1895 by the actual Winzerer Fähndl crossbowmen's guild (yes, that's where the other tent's old name came from). Worth a quick check at the door before writing off a seat entirely.</p>
+          </div>
+        </div>
+        <div class="coaster" onclick="toggleCoaster(this)">
+          <div class="coaster-head">
+            <div class="coaster-icon">⚡</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Worth a look</div>
+              <div class="coaster-title">Paulaner Festzelt</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">6,385</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">1,980</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.80</span></div>
+          </div>
+          <div class="coaster-body">
+            <p>Formerly known as Winzerer Fähndl, same tent under its current official name. Big and popular, but its sheer size means occasional space even at busy times.</p>
+          </div>
+        </div>
+        <div class="coaster" onclick="toggleCoaster(this)">
+          <div class="coaster-head">
+            <div class="coaster-icon">🌹</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Worth a look</div>
+              <div class="coaster-title">Bräurosl</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">~6,490</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">1,760</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.90</span></div>
+          </div>
+          <div class="coaster-body">
+            <p>One of the largest tents on the grounds — similar logic to Paulaner Festzelt, its size means there's sometimes room even when demand is high.</p>
+          </div>
+        </div>
+        <div class="coaster primary" onclick="toggleCoaster(this)">
+          <div class="coaster-head">
+            <div class="coaster-icon">🦁</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Most realistic</div>
+              <div class="coaster-title">Löwenbräu-Festzelt — standing</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">5,700</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">2,800</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.90</span></div>
+          </div>
+          <div class="coaster-body">
+            <p>Schwemme (standing bar). Smaller, less central tent — usually the shortest door queue of the big tents right after you land.</p>
+          </div>
+        </div>
+        <div class="coaster" onclick="toggleCoaster(this)">
+          <div class="coaster-head">
+            <div class="coaster-icon">☁️</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Standing alt</div>
+              <div class="coaster-title">Hacker-Festzelt — standing</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">6,838</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">2,540</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.80</span></div>
+          </div>
+          <div class="coaster-body">
+            <p>One of the largest Schwemmes on the grounds — the roof's light-blue fabric cladding reads as an open sky, the "Heavens of Bavaria." That bright, festive look is exactly why it's usually one of the first tents closed for overcrowding. Not as safe a bet as its size suggests.</p>
+          </div>
+        </div>
+        <div class="coaster" onclick="toggleCoaster(this)">
+          <div class="coaster-head">
+            <div class="coaster-icon">🛢️</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Fastest, guaranteed</div>
+              <div class="coaster-title">Augustiner-Festhalle — garden</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">6,000</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">2,500</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€14.90</span></div>
+          </div>
+          <div class="coaster-body">
+            <p>Unreserved, self-service, chestnut-tree garden — outdoor seats can never be reserved by anyone, festival-wide rule, so this is genuinely first-come. Quickest way to a beer if standing queues are also long. It has its own on-site ATM.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-header">
+        <span class="block-time">3:00 – 4:00</span>
+        <span class="block-odds odds-best">Best shot</span>
+      </div>
+      <p class="block-note">Early risers from the midday reservation block start heading out, so table odds peak here — but this window closes fast. By 4pm, entrances start shutting for the changeover (see below).</p>
+      <div class="coaster-row">
+        <div class="coaster primary" onclick="toggleCoaster(this)">
+          <div class="coaster-head">
+            <div class="coaster-icon">🌹</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Try for a seat</div>
+              <div class="coaster-title">Bräurosl</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">~6,490</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">1,760</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.90</span></div>
+          </div>
+          <div class="coaster-body">
+            <p>The tallest tent on the grounds, distinctly different feel from the others in this plan — worth a check as early leavers create the first real gaps.</p>
+          </div>
+        </div>
+        <div class="coaster" onclick="toggleCoaster(this)">
+          <div class="coaster-head">
+            <div class="coaster-icon">🐂</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Try for a seat</div>
+              <div class="coaster-title">Ochsenbraterei</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">5,995</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">1,646</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.80</span></div>
+          </div>
+          <div class="coaster-body">
+            <p>Ox-roast tent, food-forward and popular but sizeable — worth a check as early leavers create gaps.</p>
+          </div>
+        </div>
+        <div class="coaster" onclick="toggleCoaster(this)">
+          <div class="coaster-head">
+            <div class="coaster-icon">🦁</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Standing fallback</div>
+              <div class="coaster-title">Löwenbräu-Festzelt</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">5,700</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">2,800</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.90</span></div>
+          </div>
+          <div class="coaster-body">
+            <p>Solid backup if seats aren't opening up yet.</p>
+          </div>
+        </div>
+        <div class="coaster" onclick="toggleCoaster(this)">
+          <div class="coaster-head">
+            <div class="coaster-icon">🛢️</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Already settled?</div>
+              <div class="coaster-title">Augustiner-Festhalle — garden</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">6,000</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">2,500</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€14.90</span></div>
+          </div>
+          <div class="coaster-body">
+            <p>No need to move if you landed here earlier and it's working — this block is really about whether it's worth relocating for a table. Cheapest Maß of any large tent, served only from wooden barrels for a milder pour, but that price also means it fills up fast.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-header">
+        <span class="block-time">4:00 – 6:00</span>
+        <span class="block-odds odds-closed">Entrances closed</span>
+      </div>
+      <p class="block-note">Main entrances close for the reservation changeover here — but that's really about reserved tables changing hands, not the whole tent clearing out. If you're already sitting somewhere unreserved, you can generally just stay put. If you're still outside, this genuinely isn't worth fighting — side entrances to beer gardens sometimes stay open when the main doors don't, and small tents (exempt from the walk-in quota, but often not fully booked in practice) are worth a wander too. Otherwise, fairground or a stall snack.</p>
+    </div>
+
+    <div class="block">
+      <div class="block-header">
+        <span class="block-time">6:00pm +</span>
+        <span class="block-odds odds-best">Second chance</span>
+      </div>
+      <p class="block-note">Entrances reopen once the changeover clears. This is a real second shot — not the mythical "5pm rule," which actually falls inside the closed window.</p>
+      <div class="coaster-row">
+        <div class="coaster primary" onclick="toggleCoaster(this)">
+          <div class="coaster-head">
+            <div class="coaster-icon">🏹</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Priority target</div>
+              <div class="coaster-title">Armbrustschützenzelt</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">5,820</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">1,600</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.90</span></div>
+          </div>
+          <div class="coaster-body">
+            <p>Tonight's pick — worth a revisit if you tried earlier and it was full. Genuinely multi-generational crowd, not a tourist scrum, and entrances have reopened after the changeover — a real second shot at getting in.</p>
+          </div>
+        </div>
+        <div class="coaster" onclick="toggleCoaster(this)">
+          <div class="coaster-head">
+            <div class="coaster-icon">⚡</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Priority alt</div>
+              <div class="coaster-title">Paulaner Festzelt</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">6,385</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">1,980</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.80</span></div>
+          </div>
+          <div class="coaster-body">
+            <p>Worth checking if Armbrustschützenzelt's queue is long — its size gives you a second real option. Not Schottenhamel: that's where the noon tapping ceremony happens, so it's likely the single most oversubscribed tent on this specific Saturday.</p>
+          </div>
+        </div>
+        <div class="coaster" onclick="toggleCoaster(this)">
+          <div class="coaster-head">
+            <div class="coaster-icon">🦁</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Standing fallback</div>
+              <div class="coaster-title">Löwenbräu-Festzelt</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">5,700</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">2,800</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.90</span></div>
+          </div>
+          <div class="coaster-body">
+            <p>If Armbrustschützenzelt's still full, this is your next best standing option.</p>
+          </div>
+        </div>
+        <div class="coaster" onclick="toggleCoaster(this)">
+          <div class="coaster-head">
+            <div class="coaster-icon">☁️</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Standing alt</div>
+              <div class="coaster-title">Hacker-Festzelt</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">6,838</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">2,540</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.80</span></div>
+          </div>
+          <div class="coaster-body">
+            <p>Large Schwemme, but it's specifically known for closing early due to overcrowding — worth checking, not relying on.</p>
+          </div>
+        </div>
+        <div class="coaster" onclick="toggleCoaster(this)">
+          <div class="coaster-head">
+            <div class="coaster-icon">🛢️</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Last resort</div>
+              <div class="coaster-title">Augustiner-Festhalle — garden</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">6,000</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">2,500</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€14.90</span></div>
+          </div>
+          <div class="coaster-body">
+            <p>Only if sitting and standing are both a bust by this point.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- SATURDAY ALT -->
+  <section class="day-panel" id="panel-satalt">
+
+    <h2 class="section-title"><span class="flag"></span>The lunch-first version</h2>
+    <p class="section-note">Skips the toughest-odds window on purpose. Instead of arriving during the worst stretch of the day (12:30–3:00, see the main Sat tab), you're having a proper sit-down lunch in town and walking in right as the peak window opens. You're still subject to the 16:00–18:00 entrance closure later on, same as the main plan — see the blocks below.</p>
+
+    <h2 class="section-title"><span class="flag"></span>Timeline</h2>
+    <div class="timeline">
+      <div class="step-phase">Arrival</div>
+      <div class="t-item" data-sid="satalt-1" onclick="toggleStep(this)"><div class="t-icon">✈️</div><div><div class="t-time">10:20</div><div class="t-what">Land MUC</div></div></div>
+      <div class="t-item" data-sid="satalt-2" onclick="toggleStep(this)"><div class="t-icon">🛂</div><div><div class="t-time">10:20–11:00</div><div class="t-what">Passport control + bags — buffer built in for a group of 10</div></div></div>
+      <div class="step-phase">Into Munich</div>
+      <div class="t-item" data-sid="satalt-3" onclick="toggleStep(this)"><div class="t-icon">🚆</div><div><div class="t-time">11:00–11:45</div><div class="t-what">S1 or S8 — whichever leaves first — to Hauptbahnhof, ~40–45 min. 2× Airport-City-Day-Ticket Gruppe covers all 10 (€65.20 total, €6.52pp)<span class="t-info-toggle" onclick="event.stopPropagation(); toggleInfo(this)">i</span><div class="t-extra">S8 is usually a few minutes quicker (~40–41 min) than S1 (~44 min), but both run every ~20 min, so it's a ~10 min combined frequency — don't wait for S8 specifically, just take whichever comes first. The station sits on Level 02 beneath the Munich Airport Center, serving both terminals. Each Gruppe ticket covers up to 5 adults for unlimited travel across zones M–5 until 6am the next day — you need two for a group of 10. This is the simplest good-value option for a group this size, not necessarily the single cheapest fare possible in every scenario. At the machine: select "Airport-City-Day-Ticket Gruppe" and buy two — no German needed. In person: <em>"Zweimal ein Airport-City-Day-Ticket Gruppe, bitte."</em></div></div></div></div>
+      <div class="step-phase">4You Hostel</div>
+      <div class="t-item" data-sid="satalt-4" onclick="toggleStep(this)"><div class="t-icon">🎒</div><div><div class="t-time">11:45–12:20</div><div class="t-what">4You Hostel (Hirtenstraße 18, 80335 München-Maxvorstadt) — check in, drop bags in the bag room, change into Lederhosen</div></div></div>
+      <div class="step-phase">Lunch in town</div>
+      <div class="t-item" data-sid="satalt-5" onclick="toggleStep(this)"><div class="t-icon">🚋</div><div><div class="t-time">12:20–12:40</div><div class="t-what">Travel to Hofbräuhaus am Platzl (U-Bahn/tram into the Altstadt + short walk)</div></div></div>
+      <div class="t-item" data-sid="satalt-6" onclick="toggleStep(this)"><div class="t-icon">🍽️</div><div><div class="t-time">12:40–14:20</div><div class="t-what">Lunch at Hofbräuhaus — the historic beer hall in town, not the Wiesn tent of the same name</div></div></div>
+      <div class="step-phase">To the Wiesn</div>
+      <div class="t-item" data-sid="satalt-7" onclick="toggleStep(this)"><div class="t-icon">🚋</div><div><div class="t-time">14:20–14:40</div><div class="t-what">Travel back to the Wiesn</div></div></div>
+      <div class="t-item" data-sid="satalt-8" onclick="toggleStep(this)"><div class="t-icon">📍</div><div><div class="t-time">14:40–14:50</div><div class="t-what">Arrive at the grounds</div></div></div>
+    </div>
+
+    <h2 class="section-title"><span class="flag"></span>Where to try</h2>
+    <p class="section-note">Same priority as the main Sat plan — sit → stand → garden — but you're walking straight into the peak window instead of the toughest one.</p>
+
+    <div class="block">
+      <div class="block-header">
+        <span class="block-time">2:30 – 4:00</span>
+        <span class="block-odds odds-best">Best shot</span>
+      </div>
+      <p class="block-note">Early risers from the midday reservation block are heading out — this is the peak window, but it's short. By 4pm, entrances start closing for the changeover (see below).</p>
+      <div class="coaster-row">
+        <div class="coaster primary" onclick="toggleCoaster(this)">
+          <div class="coaster-head">
+            <div class="coaster-icon">🌹</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Try for a seat</div>
+              <div class="coaster-title">Bräurosl</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">~6,490</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">1,760</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.90</span></div>
+          </div>
+          <div class="coaster-body">
+            <p>The tallest tent on the grounds, a distinctly different feel from the others in this plan — worth a check as early leavers create the first real gaps.</p>
+          </div>
+        </div>
+        <div class="coaster" onclick="toggleCoaster(this)">
+          <div class="coaster-head">
+            <div class="coaster-icon">🐂</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Try for a seat</div>
+              <div class="coaster-title">Ochsenbraterei</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">5,995</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">1,646</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.80</span></div>
+          </div>
+          <div class="coaster-body">
+            <p>Ox-roast tent, food-forward and popular but sizeable — worth a check as early leavers create gaps.</p>
+          </div>
+        </div>
+        <div class="coaster" onclick="toggleCoaster(this)">
+          <div class="coaster-head">
+            <div class="coaster-icon">🦁</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Standing fallback</div>
+              <div class="coaster-title">Löwenbräu-Festzelt</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">5,700</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">2,800</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.90</span></div>
+          </div>
+          <div class="coaster-body">
+            <p>Solid backup if seats aren't opening up yet.</p>
+          </div>
+        </div>
+        <div class="coaster" onclick="toggleCoaster(this)">
+          <div class="coaster-head">
+            <div class="coaster-icon">🛢️</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Last resort</div>
+              <div class="coaster-title">Augustiner-Festhalle — garden</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">6,000</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">2,500</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€14.90</span></div>
+          </div>
+          <div class="coaster-body">
+            <p>Unreserved, self-service, chestnut-tree garden — outdoor seats can never be reserved by anyone, festival-wide rule, so this is genuinely first-come. Quickest way to a beer if the above are all a bust. It has its own on-site ATM.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-header">
+        <span class="block-time">4:00 – 6:00</span>
+        <span class="block-odds odds-closed">Entrances closed</span>
+      </div>
+      <p class="block-note">Main entrances close for the reservation changeover here — really about reserved tables changing hands, not a full clear-out. Stay put if you're already settled somewhere unreserved. If you're still outside, try a beer garden side entrance (sometimes stays open when the main door doesn't) or a small tent (exempt from the walk-in quota, often not fully booked in practice) before writing off the hour entirely.</p>
+    </div>
+
+    <div class="block">
+      <div class="block-header">
+        <span class="block-time">6:00pm +</span>
+        <span class="block-odds odds-best">Second chance</span>
+      </div>
+      <p class="block-note">Entrances reopen once the changeover clears. Not the mythical "5pm rule" from earlier drafts of this plan — that window is actually when entrances are closed. This is the real second shot.</p>
+      <div class="coaster-row">
+        <div class="coaster primary" onclick="toggleCoaster(this)">
+          <div class="coaster-head">
+            <div class="coaster-icon">🏹</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Priority target</div>
+              <div class="coaster-title">Armbrustschützenzelt</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">5,820</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">1,600</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.90</span></div>
+          </div>
+          <div class="coaster-body">
+            <p>Tonight's pick — genuinely multi-generational, regulars and shooting clubs rather than a tourist scrum.</p>
+          </div>
+        </div>
+        <div class="coaster" onclick="toggleCoaster(this)">
+          <div class="coaster-head">
+            <div class="coaster-icon">⚡</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Priority alt</div>
+              <div class="coaster-title">Paulaner Festzelt</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">6,385</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">1,980</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.80</span></div>
+          </div>
+          <div class="coaster-body">
+            <p>Worth checking if Armbrustschützenzelt's queue is long. Not Schottenhamel: that's the tapping-ceremony tent, likely the single most oversubscribed tent this particular Saturday.</p>
+          </div>
+        </div>
+        <div class="coaster" onclick="toggleCoaster(this)">
+          <div class="coaster-head">
+            <div class="coaster-icon">🦁</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Standing fallback</div>
+              <div class="coaster-title">Löwenbräu-Festzelt</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">5,700</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">2,800</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.90</span></div>
+          </div>
+          <div class="coaster-body">
+            <p>If Armbrustschützenzelt's still full, this is your next best standing option.</p>
+          </div>
+        </div>
+        <div class="coaster" onclick="toggleCoaster(this)">
+          <div class="coaster-head">
+            <div class="coaster-icon">☁️</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Standing alt</div>
+              <div class="coaster-title">Hacker-Festzelt</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">6,838</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">2,540</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.80</span></div>
+          </div>
+          <div class="coaster-body">
+            <p>Large Schwemme, but known for closing early due to overcrowding — worth checking, not relying on.</p>
+          </div>
+        </div>
+        <div class="coaster" onclick="toggleCoaster(this)">
+          <div class="coaster-head">
+            <div class="coaster-icon">🛢️</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Last resort</div>
+              <div class="coaster-title">Augustiner-Festhalle — garden</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">6,000</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">2,500</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€14.90</span></div>
+          </div>
+          <div class="coaster-body">
+            <p>Only if sitting and standing are both a bust by this point.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- SUNDAY -->
+  <section class="day-panel" id="panel-sun">
+
+    <h2 class="section-title"><span class="flag"></span>Morning in town</h2>
+    <p class="section-note">Augustiner-Keller — the chestnut-tree beer garden near Hauptbahnhof, not the Augustiner-Festhalle tent at the Wiesn. Opens ~10:00am; worth confirming closer to the date.</p>
+    <div class="timeline">
+      <div class="step-phase">Breakfast</div>
+      <div class="t-item" data-sid="sun-1" onclick="toggleStep(this)"><div class="t-icon">☕</div><div><div class="t-time">09:00–10:00</div><div class="t-what">Breakfast near the hostel</div></div></div>
+      <div class="step-phase">Augustiner-Keller</div>
+      <div class="t-item" data-sid="sun-2" onclick="toggleStep(this)"><div class="t-icon">🚪</div><div><div class="t-time">10:00</div><div class="t-what">Augustiner-Keller opens — walk over for opening time</div></div></div>
+      <div class="t-item" data-sid="sun-3" onclick="toggleStep(this)"><div class="t-icon">🍺</div><div><div class="t-time">10:00–11:10</div><div class="t-what">Beer garden — take your time, no need to rush this one</div></div></div>
+      <div class="step-phase">To the Wiesn</div>
+      <div class="t-item" data-sid="sun-4" onclick="toggleStep(this)"><div class="t-icon">🚋</div><div><div class="t-time">11:10–11:30</div><div class="t-what">Travel to the Wiesn (~20 min)</div></div></div>
+    </div>
+
+    <h2 class="section-title"><span class="flag"></span>Hofbräu-Festzelt</h2>
+
+    <div class="ticket">
+      <div class="ticket-top">
+        <span class="ticket-status">✓ Confirmed — #121695</span>
+        <div class="ticket-grid">
+          <div><div class="label">Type</div><div class="value">Box (Boxen)</div></div>
+          <div><div class="label">Guests</div><div class="value">10</div></div>
+          <div><div class="label">Window</div><div class="value">12:00–17:00</div></div>
+          <div><div class="label">Service</div><div class="value">Pickup</div></div>
+        </div>
+      </div>
+      <div class="ticket-bottom">
+        <div class="label" style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;opacity:0.6;letter-spacing:0.05em;">Tent</div>
+        <div class="value" style="font-weight:500;">Hofbräu-Festzelt (at the Wiesn)</div>
+        <div style="font-size:12.5px; color:var(--navy-soft); opacity:0.75; margin-top:8px; line-height:1.4;">"Pickup" service — confirmation is handled on arrival at the tent, nothing to sort in advance.</div>
+      </div>
+    </div>
+
+    <h2 class="section-title"><span class="flag"></span>Timeline</h2>
+
+    <div class="callout">
+      <div class="callout-title">Don't be the reason the table gets given away</div>
+      <p>Arriving 15–30 minutes late to a reservation is a real risk — tents can and do reassign the table to walk-ins if you're not there. Your group doesn't all need to arrive at once, but aim for at least 6–8 of the 10 physically present at 12:00, not trickling in over the next half hour.</p>
+    </div>
+
+    <div class="timeline">
+      <div class="step-phase">Getting to the tent</div>
+      <div class="t-item" data-sid="sun-5" onclick="toggleStep(this)"><div class="t-icon">🚶</div><div><div class="t-time">11:30–11:45</div><div class="t-what">Walk to Hofbräu-Festzelt</div></div></div>
+      <div class="t-item" data-sid="sun-6" onclick="toggleStep(this)"><div class="t-icon">🎫</div><div><div class="t-time">11:45</div><div class="t-what">Arrive at Hofbräu-Festzelt — check in / collect the reservation at the box entrance</div></div></div>
+      <div class="step-phase">In the box</div>
+      <div class="t-item" data-sid="sun-7" onclick="toggleStep(this)"><div class="t-icon">🪑</div><div><div class="t-time">11:45–12:00</div><div class="t-what">Get shown to your box — <strong>Hofbräu Plus</strong> package, middle box — get settled, most of the group present</div></div></div>
+      <div class="t-item" data-sid="sun-8" onclick="toggleStep(this)"><div class="t-icon">🍻</div><div><div class="t-time">12:00–16:30</div><div class="t-what">Reservation window — no rushing needed</div></div></div>
+      <div class="step-phase">The real decision point</div>
+      <div class="t-item" data-sid="sun-8b" onclick="toggleStep(this)"><div class="t-icon">🤔</div><div><div class="t-time">16:30</div><div class="t-what">Decide now, not at 17:00: want to try staying in Hofbräu-Festzelt after the box, or head elsewhere? If staying, start scouting unreserved tables/standing space before you lose this one</div></div></div>
+      <div class="t-item" data-sid="sun-9" onclick="toggleStep(this)"><div class="t-icon">🚪</div><div><div class="t-time">17:00</div><div class="t-what">Box ends — you lose this specific table, but not necessarily your place in the tent. Move to unreserved space now if you found it; otherwise this is where you'd head out</div></div></div>
+      <div class="t-item" data-sid="sun-10" onclick="toggleStep(this)"><div class="t-icon">🔓</div><div><div class="t-time">18:00+</div><div class="t-what">Entrances reopen everywhere — your real second shot if you left, see below</div></div></div>
+    </div>
+
+    <div class="callout">
+      <div class="callout-title">Two different problems, not one</div>
+      <p>The old mental model here — "everyone leaves, tent clears, everyone comes back" — isn't accurate. The changeover is really about reserved tables changing hands. If you land on an unreserved table or standing spot, you can generally just stay through it. The actual risk is <strong>leaving</strong> the tent: once outside, other tents' main entrances are also closed for their own changeovers, so 17:00–18:00 becomes the single hardest hour to get in anywhere. Marstall is reportedly stricter than most — one source says it clears the whole tent between reservation slots, so don't assume "stay put" works the same way everywhere.</p>
+    </div>
+
+    <h2 class="section-title"><span class="flag"></span>After 18:00</h2>
+    <p class="section-note">Same priority as Saturday — sit → stand → garden. Different tent tonight for variety.</p>
+
+    <div class="coaster-row">
+      <div class="coaster primary" onclick="toggleCoaster(this)">
+        <div class="coaster-head">
+            <div class="coaster-icon">☁️</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Try for a seat — first pick</div>
+              <div class="coaster-title">Hacker-Festzelt</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">6,838</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">2,540</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.80</span></div>
+          </div>
+          <div class="coaster-body">
+          <p>One of the largest tents, different vibe from Saturday's tent — but its bright, popular atmosphere means it's often one of the first tents to close for overcrowding. Worth trying, not banking on.</p>
+        </div>
+      </div>
+
+      <div class="coaster" onclick="toggleCoaster(this)">
+        <div class="coaster-head">
+            <div class="coaster-icon">🏹</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Try for a seat — second pick</div>
+              <div class="coaster-title">Armbrustschützenzelt</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">5,820</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">1,600</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.90</span></div>
+          </div>
+          <div class="coaster-body">
+          <p>Worth trying if Hacker-Festzelt is full — same low-tourist-pressure logic as Saturday.</p>
+        </div>
+      </div>
+
+      <div class="coaster" onclick="toggleCoaster(this)">
+        <div class="coaster-head">
+            <div class="coaster-icon">🔨</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Try for a seat — third pick</div>
+              <div class="coaster-title">Schottenhamel</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">6,288</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">2,742</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.80</span></div>
+          </div>
+          <div class="coaster-body">
+          <p>Historic tent — worth a check if the first two are full. This is the noon tapping-ceremony tent, but that's a Saturday-only concern.</p>
+        </div>
+      </div>
+
+      <div class="coaster" onclick="toggleCoaster(this)">
+        <div class="coaster-head">
+            <div class="coaster-icon">🦁</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Standing fallback</div>
+              <div class="coaster-title">Löwenbräu-Festzelt</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">5,700</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">2,800</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.90</span></div>
+          </div>
+          <div class="coaster-body">
+          <p>Schwemme (standing bar) if no table's going. Smaller, shorter door queue.</p>
+        </div>
+      </div>
+
+      <div class="coaster" onclick="toggleCoaster(this)">
+        <div class="coaster-head">
+            <div class="coaster-icon">⚡</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Standing alt</div>
+              <div class="coaster-title">Paulaner Festzelt</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">6,385</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">1,980</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.80</span></div>
+          </div>
+          <div class="coaster-body">
+          <p>Huge capacity and a south-facing outdoor area that's genuinely coveted — worth a look if the first three are full.</p>
+        </div>
+      </div>
+
+      <div class="coaster" onclick="toggleCoaster(this)">
+        <div class="coaster-head">
+            <div class="coaster-icon">🛢️</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Last resort</div>
+              <div class="coaster-title">Augustiner-Festhalle — Beer Garden</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">6,000</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">2,500</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€14.90</span></div>
+          </div>
+          <div class="coaster-body">
+          <p>Unreserved, self-service. Only if sitting and standing are both a bust — or if it's your last night and you'd rather keep things easy.</p>
+        </div>
+      </div>
+
+      <div class="coaster" onclick="toggleCoaster(this)">
+        <div class="coaster-head">
+            <div class="coaster-icon">🕺</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Different plan entirely</div>
+              <div class="coaster-title">Festzelt Tradition</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">5,000</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">3,000</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.80</span></div>
+          </div>
+          <div class="coaster-body">
+          <p>Not a quick check — it's on the Oide Wiesn, a separately gated historical section (€4/adult entry), not the main grounds. Only worth it if you fancy a calmer, more traditional atmosphere as a deliberate choice, not a last-minute fallback. One source claims it keeps roughly a third of seats unreserved at all times — not in the primary reference, so unconfirmed, but consistent with its low-key reputation.</p>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- SUNDAY ALT -->
+  <section class="day-panel" id="panel-sunalt">
+
+    <h2 class="section-title"><span class="flag"></span>The ambitious version</h2>
+    <p class="section-note">This is the alternative to the relaxed Augustiner-Keller morning on the main Sun tab — chasing a table at opening instead. The official barometer table rates 10am–3pm Sunday as "busy," the same as Saturday morning — that figure comes from the published table itself, not a live re-check, so it's solid. What's genuinely unverified is queue length: there's no official figure for that.</p>
+
+    <div class="strategy">
+      <div class="strategy-eyebrow">Worth knowing before you commit</div>
+      <p class="strategy-sub">No official queue-length figures exist for Sunday mornings. The one detailed first-hand account available — a group of five on Opening Sunday 2025 — joined the queue just after 8:30am, was inside by 9:07, and had beers by 9:23. Treat that as one encouraging data point from one year with half your group size, not a promise for 10 people in 2026.</p>
+      <p class="strategy-sub">Sources disagree on the exact weekend figure before 3pm — one gives 50%, others give 35–40% — so treat the precise number as unsettled. What's consistent everywhere: a meaningful chunk of seats are genuinely held for walk-ins in the morning, and they're typically gone by mid-morning regardless of which figure is right.</p>
+      <p class="strategy-sub" style="margin-bottom:0;">Sunday has no Saturday-style noon beer restriction — normal beer service runs from 9am. The parade (Trachten- und Schützenzug) starts at 10am and closes surface streets near Hauptbahnhof from 6:30am. Official advice is also to avoid the Theresienwiese U-Bahn station entirely — it gets exceptionally crowded — so walk from the hostel instead, or use Goetheplatz/Poccistraße (U3/U6) if you'd rather not walk.</p>
+    </div>
+
+    <h2 class="section-title"><span class="flag"></span>Timeline</h2>
+    <div class="timeline">
+      <div class="step-phase">Getting in</div>
+      <div class="t-item" data-sid="sunalt-1" onclick="toggleStep(this)"><div class="t-icon">🚪</div><div><div class="t-time">08:00</div><div class="t-what">Leave hostel — quick coffee/pastry to go, proper food once seated</div></div></div>
+      <div class="t-item" data-sid="sunalt-2" onclick="toggleStep(this)"><div class="t-icon">🚶</div><div><div class="t-time">08:00–08:20</div><div class="t-what">Walk to the grounds (~20 min) — avoids the Theresienwiese U-Bahn station, which official guidance says to skip due to crowding</div></div></div>
+      <div class="t-item" data-sid="sunalt-3" onclick="toggleStep(this)"><div class="t-icon">🚧</div><div><div class="t-time">08:20–08:30</div><div class="t-what">Join the entrance queue</div></div></div>
+      <div class="t-item" data-sid="sunalt-4" onclick="toggleStep(this)"><div class="t-icon">🚪</div><div><div class="t-time">09:00</div><div class="t-what">Gates open</div></div></div>
+      <div class="t-item" data-sid="sunalt-5" onclick="toggleStep(this)"><div class="t-icon">🔍</div><div><div class="t-time">09:00–09:15</div><div class="t-what">Through security — the 2025 account got in by 9:07 having joined just after 8:30, so this is a reasonable target, not a guarantee</div></div></div>
+      <div class="step-phase">First attempt: Marstall</div>
+      <div class="t-item" data-sid="sunalt-6" onclick="toggleStep(this)"><div class="t-icon">🎪</div><div><div class="t-time">09:15</div><div class="t-what">Straight into Marstall — it's right at the main entrance, no walk needed</div></div></div>
+      <div class="t-item" data-sid="sunalt-7" onclick="toggleStep(this)"><div class="t-icon">🍺</div><div><div class="t-time">09:15–10:15</div><div class="t-what">Try for a seat at Marstall</div></div></div>
+      <div class="step-phase">Decision point</div>
+      <div class="t-item" data-sid="sunalt-8" onclick="toggleStep(this)"><div class="t-icon">🚦</div><div><div class="t-time">10:15</div><div class="t-what"><strong>Checkpoint 1</strong> — not in? Move on rather than keep waiting here</div></div></div>
+      <div class="t-item" data-sid="sunalt-9" onclick="toggleStep(this)"><div class="t-icon">🍺</div><div><div class="t-time">10:15–11:15</div><div class="t-what">Try Hacker-Festzelt / Löwenbräu-Festzelt</div></div></div>
+      <div class="step-phase">Final call</div>
+      <div class="t-item" data-sid="sunalt-10" onclick="toggleStep(this)"><div class="t-icon">🚦</div><div><div class="t-time">11:15</div><div class="t-what"><strong>Checkpoint 2 (final)</strong> — cut losses if still nothing</div></div></div>
+      <div class="t-item" data-sid="sunalt-11" onclick="toggleStep(this)"><div class="t-icon">🌳</div><div><div class="t-time">11:15–11:30</div><div class="t-what">Settle into Augustiner-Festhalle's garden (on-site, unreserved, guaranteed) — or stay put if you landed somewhere already</div></div></div>
+      <div class="step-phase">To the box</div>
+      <div class="t-item" data-sid="sunalt-12" onclick="toggleStep(this)"><div class="t-icon">🎫</div><div><div class="t-time">11:30–11:45</div><div class="t-what">Walk to Hofbräu-Festzelt, check in</div></div></div>
+      <div class="t-item" data-sid="sunalt-13" onclick="toggleStep(this)"><div class="t-icon">🍻</div><div><div class="t-time">12:00–17:00</div><div class="t-what">Reservation window, as planned</div></div></div>
+    </div>
+
+    <h2 class="section-title"><span class="flag"></span>Where to try</h2>
+    <p class="section-note">Same priority logic as Saturday — sit → stand → garden. Tap an option for the plan.</p>
+
+    <div class="coaster-row">
+      <div class="coaster primary" onclick="toggleCoaster(this)">
+        <div class="coaster-head">
+            <div class="coaster-icon">🐴</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Priority target</div>
+              <div class="coaster-title">Marstall Festzelt</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">3,430</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">882</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.80</span></div>
+          </div>
+          <div class="coaster-body">
+          <p>Right at the main entrance — no walk across the grounds after security, which matters when you're racing for a seat. The catch: it's also the most obvious target for every other early arrival. Named for the Royal Riding School, topped with a Quadriga of four trotting horses; wide pushchair aisles and changing tables by day, livelier party crowd by evening. No confirmed walk-in quota, but its size and calmer daytime crowd make it your best relative shot.</p>
+        </div>
+      </div>
+      <div class="coaster" onclick="toggleCoaster(this)">
+        <div class="coaster-head">
+            <div class="coaster-icon">☁️</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Second wave</div>
+              <div class="coaster-title">Hacker-Festzelt</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">6,838</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">2,540</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.80</span></div>
+          </div>
+          <div class="coaster-body">
+          <p>If Marstall's a bust by 10:15, this is next — one of the largest Schwemmes on the grounds, though it's also known for closing early once it fills up.</p>
+        </div>
+      </div>
+      <div class="coaster" onclick="toggleCoaster(this)">
+        <div class="coaster-head">
+            <div class="coaster-icon">🦁</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Second wave</div>
+              <div class="coaster-title">Löwenbräu-Festzelt</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">5,700</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">2,800</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€15.90</span></div>
+          </div>
+          <div class="coaster-body">
+          <p>Smaller, usually shorter door queues — worth trying alongside Hacker-Festzelt in this window.</p>
+        </div>
+      </div>
+      <div class="coaster" onclick="toggleCoaster(this)">
+        <div class="coaster-head">
+            <div class="coaster-icon">🛢️</div>
+            <div class="coaster-head-text">
+              <div class="coaster-rank">Cut losses</div>
+              <div class="coaster-title">Augustiner-Festhalle — garden</div>
+            </div>
+            <div class="coaster-toggle">+</div>
+          </div>
+          <div class="coaster-stats">
+            <div class="stat"><span class="stat-label">Indoor</span><span class="stat-value">6,000</span></div>
+            <div class="stat"><span class="stat-label">Outdoor</span><span class="stat-value">2,500</span></div>
+            <div class="stat"><span class="stat-label">Maß</span><span class="stat-value">€14.90</span></div>
+          </div>
+          <div class="coaster-body">
+          <p>On-site, unreserved, guaranteed. This is the actual fallback here — not Augustiner-Keller, which is off-site and doesn't fit in the time left before the box.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <div class="callout-title">Group of 10, worth remembering</div>
+      <p>Every source on this is clear that a bigger group is a harder ask than two people, and the one first-hand account we have was a party of five. If Marstall or the second-wave tents seat you at all, take it — don't hold out for something better with the clock running.</p>
+    </div>
+
+  </section>
+
+  <footer>Prost 🍻 — plan built for 10, moving as one group</footer>
+</main>
+
+<script>
+  function showDay(day){
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.day === day));
+    document.querySelectorAll('.day-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + day));
+  }
+  function toggleCoaster(el){
+    el.classList.toggle('open');
+    const toggle = el.querySelector('.coaster-toggle');
+  }
+  function toggleCheck(li){
+    li.classList.toggle('checked');
+  }
+
+  // Progress persistence — saves which steps are ticked off, so it survives
+  // closing and reopening this artifact. Only works when window.storage is
+  // present (this Claude.ai artifact panel); degrades silently elsewhere.
+  const STORAGE_KEY = 'oktoberfest-step-progress';
+  let stepState = {};
+
+  async function loadProgress(){
+    if (typeof window.storage === 'undefined') return;
+    try {
+      const result = await window.storage.get(STORAGE_KEY, false);
+      if (result && result.value) {
+        stepState = JSON.parse(result.value);
+        Object.keys(stepState).forEach(sid => {
+          if (stepState[sid]) {
+            const el = document.querySelector(`[data-sid="${sid}"]`);
+            if (el) el.classList.add('done');
+          }
+        });
+      }
+    } catch (err) {
+      console.log('No saved progress yet, or storage unavailable:', err);
+    }
+  }
+
+  async function saveProgress(){
+    if (typeof window.storage === 'undefined') return;
+    try {
+      await window.storage.set(STORAGE_KEY, JSON.stringify(stepState), false);
+    } catch (err) {
+      console.log('Could not save progress:', err);
+    }
+  }
+
+  function toggleStep(el){
+    el.classList.toggle('done');
+    const sid = el.dataset.sid;
+    if (sid) {
+      stepState[sid] = el.classList.contains('done');
+      saveProgress();
+    }
+  }
+
+  function toggleInfo(el){
+    const extra = el.nextElementSibling;
+    if(extra){ extra.classList.toggle('open'); }
+    el.textContent = el.textContent === 'i' ? '×' : 'i';
+  }
+
+  loadProgress();
+</script>
+
+</body>
+</html>
