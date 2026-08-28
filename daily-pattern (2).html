@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Pattern</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#111721;
+    --slate:#1D2634;
+    --slate-2:#2B3747;
+    --paper:#EDF0F3;
+    --card:#FFFFFF;
+    --line:#D3DAE1;
+    --text:#1B222C;
+    --muted:#63707F;
+    --amber:#E09B33;
+    --teal:#2F7D7B;
+    --alert:#A93B2B;
+    --tag-sleep:#4B4C86;
+    --tag-travel:#6B7784;
+    --tag-work:#2B4C7E;
+    --tag-exercise:#2F7D7B;
+    --tag-family:#BE7530;
+    --tag-personal:#7C8B99;
+  }
+
+  *{box-sizing:border-box}
+
+  html,body{margin:0;padding:0}
+
+  body{
+    background:var(--paper);
+    color:var(--text);
+    font-family:"Public Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    font-size:16px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{max-width:680px;margin:0 auto;padding:0 16px 60px}
+
+  /* ---------- masthead ---------- */
+  .masthead{
+    background:var(--ink);
+    color:#F4F6F8;
+    margin:0 -16px 24px;
+    padding:28px 16px 24px;
+  }
+  .masthead-inner{max-width:680px;margin:0 auto}
+  .eyebrow{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:11px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin:0 0 10px;
+  }
+  h1{
+    font-family:"Barlow Condensed","Arial Narrow",sans-serif;
+    font-weight:700;
+    font-size:clamp(38px,8vw,60px);
+    line-height:.95;
+    letter-spacing:-.01em;
+    text-transform:uppercase;
+    margin:0 0 12px;
+  }
+  .standfirst{
+    max-width:52ch;
+    color:#AFBBC7;
+    font-size:15px;
+    margin:0;
+  }
+
+  /* ---------- day tabs ---------- */
+  .tabs{
+    display:flex;
+    gap:6px;
+    margin:0 0 22px;
+    flex-wrap:wrap;
+  }
+  .tab{
+    appearance:none;
+    border:1px solid var(--line);
+    background:var(--card);
+    color:var(--muted);
+    font-family:"Barlow Condensed","Arial Narrow",sans-serif;
+    font-size:17px;
+    font-weight:600;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    padding:11px 18px 9px;
+    cursor:pointer;
+    border-radius:2px;
+    transition:background .12s,color .12s,border-color .12s;
+  }
+  .tab:hover{color:var(--text);border-color:var(--muted)}
+  .tab[aria-selected="true"]{
+    background:var(--slate);
+    border-color:var(--slate);
+    color:#fff;
+  }
+  .tab:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+  /* ---------- sleep ledger : signature block ---------- */
+  .ledger{
+    background:var(--slate);
+    color:#E7ECF1;
+    border-radius:3px;
+    padding:22px 22px 24px;
+    margin:0 0 24px;
+  }
+  .ledger-head{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:11px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:#8B9AAA;
+    margin:0 0 18px;
+  }
+  .clock-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(96px,1fr));
+    gap:14px 12px;
+    margin:0 0 22px;
+  }
+  .field label{
+    display:block;
+    font-size:11px;
+    letter-spacing:.09em;
+    text-transform:uppercase;
+    color:#8B9AAA;
+    margin:0 0 6px;
+  }
+  .field input{
+    width:100%;
+    background:var(--slate-2);
+    border:1px solid #3A4757;
+    color:#F4F6F8;
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:17px;
+    font-weight:500;
+    padding:9px 10px;
+    border-radius:2px;
+  }
+  .field input:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+  .derived{
+    border-left:2px solid var(--amber);
+    padding-left:12px;
+  }
+  .derived .val{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:22px;
+    font-weight:600;
+    line-height:1.2;
+    display:block;
+  }
+  .derived .cap{
+    font-size:11px;
+    letter-spacing:.09em;
+    text-transform:uppercase;
+    color:#8B9AAA;
+  }
+
+  .sleepbar{margin-top:4px}
+  .sleepbar-track{
+    position:relative;
+    height:30px;
+    background:var(--slate-2);
+    border-radius:2px;
+    overflow:hidden;
+  }
+  .sleepbar-fill{
+    height:100%;
+    width:0;
+    background:var(--teal);
+    transition:width .25s ease,background .25s ease;
+  }
+  .sleepbar-mark{
+    position:absolute;
+    top:0;bottom:0;
+    left:87.5%;
+    width:1px;
+    background:rgba(255,255,255,.55);
+  }
+  .sleepbar-mark::after{
+    content:"7h";
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+    left:5px;
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:10px;
+    color:rgba(255,255,255,.7);
+    white-space:nowrap;
+  }
+  .sleepbar-label{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    margin-top:9px;
+    font-size:13px;
+    color:#AFBBC7;
+  }
+  .sleepbar-hours{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-weight:600;
+    color:#fff;
+  }
+
+  /* ---------- timeline ---------- */
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:14px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:8px;
+    margin:0 0 4px;
+  }
+  .section-head h2{
+    font-family:"Barlow Condensed","Arial Narrow",sans-serif;
+    font-size:22px;
+    font-weight:600;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    margin:0;
+  }
+  .section-head .count{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:12px;
+    color:var(--muted);
+  }
+
+  .rows{list-style:none;margin:0;padding:0}
+  .row{
+    display:grid;
+    grid-template-columns:92px 6px minmax(0,1fr) 100px auto;
+    align-items:center;
+    gap:8px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-top:none;
+    padding:3px 8px;
+  }
+  .row > *{min-width:0}
+  .row.moved{animation:settle .4s ease}
+  @keyframes settle{
+    0%{background:#E4EDF4}
+    100%{background:var(--card)}
+  }
+  .rows .row:first-child{border-top:1px solid var(--line)}
+  .row:hover{background:#F7F9FB}
+  .row input[type="time"]{
+    width:100%;
+    border:1px solid transparent;
+    background:transparent;
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:15px;
+    font-weight:600;
+    color:var(--text);
+    padding:2px 2px;
+    border-radius:2px;
+  }
+  .row input[type="time"]::-webkit-calendar-picker-indicator{
+    margin:0;
+    padding:0;
+    width:11px;
+    opacity:.4;
+  }
+  .row input[type="text"]{
+    width:100%;
+    border:1px solid transparent;
+    background:transparent;
+    font-family:inherit;
+    font-size:14.5px;
+    color:var(--text);
+    padding:2px 5px;
+    border-radius:2px;
+    text-overflow:ellipsis;
+  }
+  .row input:hover{border-color:var(--line)}
+  .row input:focus-visible{
+    outline:none;
+    border-color:var(--slate);
+    background:#fff;
+  }
+  .swatch{
+    width:5px;
+    height:22px;
+    border-radius:1px;
+    background:var(--tag-personal);
+  }
+  .row select{
+    width:100%;
+    appearance:none;
+    border:1px solid var(--line);
+    background:#fff;
+    font-family:"Public Sans",sans-serif;
+    font-size:10.5px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:var(--muted);
+    padding:3px 5px;
+    border-radius:2px;
+    cursor:pointer;
+  }
+  .controls{display:flex;align-items:center;gap:1px}
+  .step{
+    appearance:none;
+    border:1px solid transparent;
+    background:transparent;
+    color:#8D9AA6;
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:11px;
+    line-height:1;
+    cursor:pointer;
+    padding:4px 5px;
+    border-radius:2px;
+  }
+  .step:hover:not(:disabled){color:#fff;background:var(--slate)}
+  .step:disabled{color:#DCE2E8;cursor:default}
+  .step:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+  .kill{
+    appearance:none;
+    border:none;
+    background:transparent;
+    color:#B6C0CA;
+    font-size:17px;
+    line-height:1;
+    cursor:pointer;
+    padding:2px 5px;
+    border-radius:2px;
+  }
+  .kill:hover{color:var(--alert);background:#F1E5E3}
+
+  .toolbar{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin:16px 0 30px;
+  }
+  .btn{
+    appearance:none;
+    border:1px solid var(--slate);
+    background:var(--card);
+    color:var(--slate);
+    font-family:"Public Sans",sans-serif;
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:.03em;
+    padding:9px 15px;
+    border-radius:2px;
+    cursor:pointer;
+  }
+  .btn:hover{background:var(--slate);color:#fff}
+  .btn-quiet{border-color:var(--line);color:var(--muted)}
+  .btn-quiet:hover{background:var(--muted);border-color:var(--muted);color:#fff}
+  .btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+  /* ---------- notes + rules ---------- */
+  .notes label{
+    display:block;
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:11px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin:0 0 8px;
+  }
+  .notes textarea{
+    width:100%;
+    min-height:90px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:2px;
+    font-family:inherit;
+    font-size:15px;
+    line-height:1.55;
+    color:var(--text);
+    padding:12px 14px;
+    resize:vertical;
+  }
+  .notes textarea:focus-visible{outline:2px solid var(--slate);outline-offset:-1px}
+
+  .rules{
+    margin:34px 0 0;
+    border-top:2px solid var(--ink);
+    padding-top:20px;
+  }
+  .rules h2{
+    font-family:"Barlow Condensed","Arial Narrow",sans-serif;
+    font-size:22px;
+    font-weight:600;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    margin:0 0 14px;
+  }
+  .rules ul{margin:0;padding:0;list-style:none}
+  .rules li{
+    display:grid;
+    grid-template-columns:26px 1fr;
+    gap:12px;
+    padding:11px 0;
+    border-bottom:1px solid var(--line);
+    font-size:15px;
+  }
+  .rules li span{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:12px;
+    font-weight:600;
+    color:var(--amber);
+    padding-top:2px;
+  }
+  .rules b{font-weight:600}
+
+  .status{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:12px;
+    color:var(--muted);
+    margin-left:auto;
+    align-self:center;
+  }
+
+  .hidden{display:none}
+
+  @media (max-width:620px){
+    .row{grid-template-columns:88px 5px minmax(0,1fr) 84px auto;gap:6px}
+    .row select{font-size:9px;letter-spacing:0;padding:3px 3px}
+  }
+  @media (max-width:480px){
+    .row{grid-template-columns:88px 5px minmax(0,1fr) auto;row-gap:4px;gap:6px}
+    .row select{grid-column:1 / -1;font-size:10px}
+    .status{margin-left:0;width:100%}
+  }
+
+  @media print{
+    body{background:#fff}
+    .masthead{background:#fff;color:#000;border-bottom:2px solid #000}
+    .standfirst,.eyebrow{color:#333}
+    .tabs,.toolbar,.kill,.controls{display:none}
+    .ledger{background:#fff;color:#000;border:1px solid #000}
+    .ledger-head,.field label,.derived .cap,.sleepbar-label{color:#333}
+    .field input{background:#fff;color:#000;border-color:#999}
+    .panel{display:block !important;page-break-after:always}
+    .rows{max-height:none;overflow:visible}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Shift pattern &middot; from 3 September 2026</p>
+    <h1>Daily<br>Pattern</h1>
+    <p class="standfirst">Three early starts, two standard, two weekend days. Every time below is editable &mdash; change one and the sleep ledger recalculates.</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="tabs" role="tablist" aria-label="Day type">
+    <button class="tab" role="tab" id="tab-early" aria-controls="panel-early" aria-selected="true">Mon / Wed / Fri</button>
+    <button class="tab" role="tab" id="tab-standard" aria-controls="panel-standard" aria-selected="false">Tue / Thu</button>
+    <button class="tab" role="tab" id="tab-saturday" aria-controls="panel-saturday" aria-selected="false">Saturday</button>
+    <button class="tab" role="tab" id="tab-sunday" aria-controls="panel-sunday" aria-selected="false">Sunday</button>
+  </div>
+
+  <div id="panels"></div>
+
+  <section class="rules">
+    <h2>Standing rules</h2>
+    <ul>
+      <li><span>01</span><div><b>The walk happens before the day can take it.</b> Nothing competes with 04:30 &mdash; no meeting, no bedtime that went wrong, no bad afternoon. That is the whole reason for putting it there.</div></li>
+      <li><span>02</span><div><b>If you wake late, shorten the walk. Never the getting-ready or the drive.</b> Two miles still counts. Leaving at 06:35 does not.</div></li>
+      <li><span>03</span><div><b>No school work at home on early days.</b> That is what the 6:00 start is for. If work is coming home anyway, the early start has stopped earning its keep.</div></li>
+      <li><span>04</span><div><b>No email before 7:30.</b> Opening the inbox at 6:00 hands your best hour to other people's priorities.</div></li>
+      <li><span>05</span><div><b>Walking kit, work kit, bag and keys out the night before.</b> At 4:20 there is no capacity for decisions.</div></li>
+      <li><span>06</span><div><b>There are no late nights in this plan.</b> Lights out is 21:20&ndash;21:45 every night, Friday and Saturday included. One late night costs the next morning's walk.</div></li>
+      <li><span>07</span><div><b>Build to four miles, don't start there.</b> Roughly 2.5 miles a session for the first fortnight, then add about 10% a week. Sixteen weekly miles from a standing start is how ankles stop plans for a month.</div></li>
+      <li><span>08</span><div><b>These are night walks for most of the year.</b> Sunrise here is not before 05:00 until May. One fixed lit route, hi-vis, charged phone, route shared with Kim, and extra caution on ice in January.</div></li>
+      <li><span>09</span><div><b>Walking maintains fitness, not strength.</b> If the ankle starts complaining, the answer is calf and single-leg work twice a week, not more miles.</div></li>
+    </ul>
+  </section>
+
+</div>
+
+<script>
+const TAGS = {
+  sleep:    {label:"Sleep / wake", colour:"var(--tag-sleep)"},
+  travel:   {label:"Travel",       colour:"var(--tag-travel)"},
+  work:     {label:"Work",         colour:"var(--tag-work)"},
+  exercise: {label:"Exercise",     colour:"var(--tag-exercise)"},
+  family:   {label:"Family",       colour:"var(--tag-family)"},
+  personal: {label:"Personal",     colour:"var(--tag-personal)"}
+};
+
+const KEY = "daily-pattern-v3";
+
+const DEFAULTS = {
+  early: {
+    name:"Mon / Wed / Fri",
+    clock:{alarm:"04:40", ready:40, commute:40, bed:"21:40"},
+    rows:[
+      ["04:40","Alarm. Breakfast, shower, dress","sleep"],
+      ["05:20","Leave home","travel"],
+      ["06:00","At school. Deep prep block, no email","work"],
+      ["07:30","Email and admin","work"],
+      ["16:20","Leave school","travel"],
+      ["17:00","Home. Leo, dinner prep, bedtime routine","family"],
+      ["19:00","Leo down","family"],
+      ["19:30","Dinner with Kim","family"],
+      ["21:15","Kit, bag, keys out. Phone away","personal"],
+      ["21:40","Lights out","sleep"]
+    ],
+    notes:"No walk and no school work. These are the recovery days that pay for the rest of the week — protect them rather than filling them. If strength work ever goes back in, 19:00 on a Wednesday is the slot with room for it."
+  },
+  standard: {
+    name:"Tue / Thu",
+    clock:{alarm:"04:20", ready:120, commute:40, bed:"21:20"},
+    rows:[
+      ["04:20","Alarm. Kit on, water, out","sleep"],
+      ["04:30","Walk — 4 miles, 70 min","exercise"],
+      ["05:40","Home. Shower, breakfast, dress","personal"],
+      ["06:20","Leave home","travel"],
+      ["07:00","At school","work"],
+      ["16:20","Leave school","travel"],
+      ["17:00","Home. Leo, dinner prep, bedtime routine","family"],
+      ["19:00","Leo down","family"],
+      ["19:30","Dinner with Kim","family"],
+      ["20:15","School work — 45 min cap","work"],
+      ["21:05","Kit and bag out","personal"],
+      ["21:20","Lights out","sleep"]
+    ],
+    notes:"Your earliest alarm of the week — 20 minutes before the 6:00-arrival days. 150 minutes has to fit between waking and being at school: 70 walking, 40 getting ready, 40 driving. Nothing in that chain has slack, so a slow start means a shorter walk, not a later departure."
+  },
+  saturday: {
+    name:"Saturday",
+    clock:{alarm:"04:45", ready:15, commute:0, bed:"21:45"},
+    rows:[
+      ["04:45","Wake. Kit on, out","sleep"],
+      ["05:00","Walk — 4 miles, 70 min","exercise"],
+      ["06:10","Home. Shower, breakfast","personal"],
+      ["07:30","Leo up. Family morning","family"],
+      ["12:00","Lunch","family"],
+      ["13:00","Family time, jobs, whatever the week owes","family"],
+      ["19:00","Leo down","family"],
+      ["19:30","Dinner with Kim","family"],
+      ["21:45","Lights out","sleep"]
+    ],
+    notes:"The walk is done before anyone else is up, which is the point — it costs the household nothing. The price is a 21:45 Saturday bedtime. If any night in the week is going to slip, it is this one, and the Sunday walk is what pays for it."
+  },
+  sunday: {
+    name:"Sunday",
+    clock:{alarm:"04:45", ready:15, commute:0, bed:"21:45"},
+    rows:[
+      ["04:45","Wake. Kit on, out","sleep"],
+      ["05:00","Walk — 4 miles, 70 min","exercise"],
+      ["06:10","Home. Shower, breakfast","personal"],
+      ["07:30","Leo up. Family morning","family"],
+      ["12:00","Lunch","family"],
+      ["14:00","Week ahead: 30 min planning, then stop","work"],
+      ["19:00","Leo down","family"],
+      ["19:30","Dinner with Kim","family"],
+      ["21:00","Kit and bag out for Monday","personal"],
+      ["21:45","Lights out — Monday starts at 4:40","sleep"]
+    ],
+    notes:"The load-bearing day. A late Sunday night sets the tone for the whole week, and Monday is a 4:40 start."
+  }
+};
+
+let state = structuredClone(DEFAULTS);
+let active = "early";
+
+/* ---------- persistence: window.storage when available, else best effort ---------- */
+async function save(){
+  const payload = JSON.stringify(state);
+  try{
+    if(window.storage && window.storage.set){
+      await window.storage.set(KEY, payload);
+      flash("Saved");
+      return;
+    }
+  }catch(e){ /* fall through */ }
+  try{
+    window.localStorage.setItem(KEY, payload);
+    flash("Saved");
+  }catch(e){
+    flash("Not saved — use Print to keep a copy");
+  }
+}
+
+async function load(){
+  try{
+    if(window.storage && window.storage.get){
+      const r = await window.storage.get(KEY);
+      if(r && r.value) return JSON.parse(r.value);
+    }
+  }catch(e){ /* fall through */ }
+  try{
+    const raw = window.localStorage.getItem(KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return null;
+}
+
+function flash(msg){
+  document.querySelectorAll(".status").forEach(el=>{
+    el.textContent = msg;
+    clearTimeout(el._t);
+    el._t = setTimeout(()=>{ el.textContent=""; }, 2600);
+  });
+}
+
+/* ---------- time helpers ---------- */
+function toMin(hhmm){
+  if(!hhmm || !hhmm.includes(":")) return null;
+  const [h,m] = hhmm.split(":").map(Number);
+  if(Number.isNaN(h) || Number.isNaN(m)) return null;
+  return h*60 + m;
+}
+function toHHMM(min){
+  const t = ((min % 1440) + 1440) % 1440;
+  return String(Math.floor(t/60)).padStart(2,"0") + ":" + String(t%60).padStart(2,"0");
+}
+function dur(mins){
+  const h = Math.floor(mins/60), m = mins%60;
+  return h + "h" + String(m).padStart(2,"0");
+}
+
+/* ---------- rendering ---------- */
+let pending = null;
+
+function move(key, i, dir){
+  const rows = state[key].rows;
+  const j = i + dir;
+  if(j < 0 || j >= rows.length) return;
+  [rows[i], rows[j]] = [rows[j], rows[i]];
+  pending = {key, index:j, dir};
+  render();
+}
+
+function render(){
+  const host = document.getElementById("panels");
+  host.textContent = "";
+  Object.keys(state).forEach(key=>{
+    host.appendChild(buildPanel(key));
+  });
+  updateTabs();
+
+  if(pending){
+    const panel = document.getElementById("panel-" + pending.key);
+    const row = panel ? panel.querySelectorAll(".rows .row")[pending.index] : null;
+    if(row){
+      row.classList.add("moved");
+      const steps = row.querySelectorAll(".step");
+      const want = pending.dir < 0 ? steps[0] : steps[1];
+      const other = pending.dir < 0 ? steps[1] : steps[0];
+      if(want && !want.disabled) want.focus();
+      else if(other && !other.disabled) other.focus();
+    }
+    pending = null;
+  }
+}
+
+function buildPanel(key){
+  const day = state[key];
+  const panel = document.createElement("section");
+  panel.className = "panel" + (key===active ? "" : " hidden");
+  panel.id = "panel-" + key;
+  panel.setAttribute("role","tabpanel");
+  panel.setAttribute("aria-labelledby","tab-" + key);
+
+  /* --- sleep ledger --- */
+  const ledger = document.createElement("div");
+  ledger.className = "ledger";
+  ledger.innerHTML = `
+    <p class="ledger-head">Sleep ledger &middot; ${day.name}</p>
+    <div class="clock-grid">
+      <div class="field"><label for="bed-${key}">Lights out</label><input id="bed-${key}" type="time" value="${day.clock.bed}" data-clock="bed"></div>
+      <div class="field"><label for="alarm-${key}">Alarm</label><input id="alarm-${key}" type="time" value="${day.clock.alarm}" data-clock="alarm"></div>
+      <div class="field"><label for="ready-${key}">Wake to leaving (min)</label><input id="ready-${key}" type="number" min="0" max="300" value="${day.clock.ready}" data-clock="ready"></div>
+      <div class="field"><label for="commute-${key}">Commute (min)</label><input id="commute-${key}" type="number" min="0" max="180" value="${day.clock.commute}" data-clock="commute"></div>
+      <div class="derived"><span class="cap">Leave home</span><span class="val" data-out="leave">--:--</span></div>
+      <div class="derived"><span class="cap">Arrive</span><span class="val" data-out="arrive">--:--</span></div>
+    </div>
+    <div class="sleepbar">
+      <div class="sleepbar-track">
+        <div class="sleepbar-fill" data-out="fill"></div>
+        <div class="sleepbar-mark"></div>
+      </div>
+      <div class="sleepbar-label">
+        <span><span class="sleepbar-hours" data-out="hours">--</span> in bed</span>
+        <span data-out="verdict"></span>
+      </div>
+    </div>`;
+  panel.appendChild(ledger);
+
+  ledger.querySelectorAll("[data-clock]").forEach(input=>{
+    input.addEventListener("input", ()=>{
+      const f = input.dataset.clock;
+      day.clock[f] = (f==="ready"||f==="commute") ? Number(input.value) : input.value;
+      recalc(key, panel);
+    });
+  });
+
+  /* --- timeline --- */
+  const head = document.createElement("div");
+  head.className = "section-head";
+  head.innerHTML = `<h2>The day</h2><span class="count">${day.rows.length} entries</span>`;
+  panel.appendChild(head);
+
+  const list = document.createElement("ul");
+  list.className = "rows";
+  day.rows.forEach((r,i)=> list.appendChild(buildRow(key, i, panel)));
+  panel.appendChild(list);
+
+  /* --- toolbar --- */
+  const bar = document.createElement("div");
+  bar.className = "toolbar";
+
+  const add = document.createElement("button");
+  add.className = "btn";
+  add.textContent = "Add entry";
+  add.addEventListener("click", ()=>{
+    day.rows.push(["12:00","New entry","personal"]);
+    render();
+  });
+
+  const sort = document.createElement("button");
+  sort.className = "btn btn-quiet";
+  sort.textContent = "Sort by time";
+  sort.addEventListener("click", ()=>{
+    day.rows.sort((a,b)=> (toMin(a[0])??0) - (toMin(b[0])??0));
+    render();
+  });
+
+  const saveBtn = document.createElement("button");
+  saveBtn.className = "btn";
+  saveBtn.textContent = "Save changes";
+  saveBtn.addEventListener("click", save);
+
+  const printBtn = document.createElement("button");
+  printBtn.className = "btn btn-quiet";
+  printBtn.textContent = "Print all days";
+  printBtn.addEventListener("click", ()=>{
+    document.querySelectorAll(".panel").forEach(p=>p.classList.remove("hidden"));
+    window.print();
+    setTimeout(()=>{
+      document.querySelectorAll(".panel").forEach(p=>{
+        if(p.id !== "panel-"+active) p.classList.add("hidden");
+      });
+    },300);
+  });
+
+  const reset = document.createElement("button");
+  reset.className = "btn btn-quiet";
+  reset.textContent = "Reset this day";
+  reset.addEventListener("click", ()=>{
+    state[key] = structuredClone(DEFAULTS[key]);
+    render();
+    flash("Reset to the original plan");
+  });
+
+  const status = document.createElement("span");
+  status.className = "status";
+
+  bar.append(add, sort, saveBtn, printBtn, reset, status);
+  panel.appendChild(bar);
+
+  /* --- notes --- */
+  const notes = document.createElement("div");
+  notes.className = "notes";
+  notes.innerHTML = `<label for="notes-${key}">Why this day looks like this</label>`;
+  const ta = document.createElement("textarea");
+  ta.id = "notes-" + key;
+  ta.value = day.notes;
+  ta.addEventListener("input", ()=>{ day.notes = ta.value; });
+  notes.appendChild(ta);
+  panel.appendChild(notes);
+
+  recalc(key, panel);
+  return panel;
+}
+
+function buildRow(key, i){
+  const day = state[key];
+  const [time, text, tag] = day.rows[i];
+
+  const li = document.createElement("li");
+  li.className = "row";
+
+  const t = document.createElement("input");
+  t.type = "time";
+  t.value = time;
+  t.setAttribute("aria-label","Time");
+  t.addEventListener("input", ()=>{ day.rows[i][0] = t.value; });
+
+  const sw = document.createElement("div");
+  sw.className = "swatch";
+  sw.style.background = TAGS[tag] ? TAGS[tag].colour : TAGS.personal.colour;
+
+  const label = document.createElement("input");
+  label.type = "text";
+  label.value = text;
+  label.setAttribute("aria-label","What happens");
+  label.addEventListener("input", ()=>{ day.rows[i][1] = label.value; });
+
+  const sel = document.createElement("select");
+  sel.setAttribute("aria-label","Category");
+  Object.entries(TAGS).forEach(([k,v])=>{
+    const o = document.createElement("option");
+    o.value = k;
+    o.textContent = v.label;
+    if(k===tag) o.selected = true;
+    sel.appendChild(o);
+  });
+  sel.addEventListener("change", ()=>{
+    day.rows[i][2] = sel.value;
+    sw.style.background = TAGS[sel.value].colour;
+  });
+
+  const up = document.createElement("button");
+  up.className = "step";
+  up.type = "button";
+  up.innerHTML = "&#9650;";
+  up.disabled = (i === 0);
+  up.setAttribute("aria-label","Move earlier in the day");
+  up.title = "Move up";
+  up.addEventListener("click", ()=> move(key, i, -1));
+
+  const down = document.createElement("button");
+  down.className = "step";
+  down.type = "button";
+  down.innerHTML = "&#9660;";
+  down.disabled = (i === day.rows.length - 1);
+  down.setAttribute("aria-label","Move later in the day");
+  down.title = "Move down";
+  down.addEventListener("click", ()=> move(key, i, 1));
+
+  const del = document.createElement("button");
+  del.className = "kill";
+  del.type = "button";
+  del.innerHTML = "&times;";
+  del.setAttribute("aria-label","Delete entry");
+  del.title = "Delete";
+  del.addEventListener("click", ()=>{
+    day.rows.splice(i,1);
+    render();
+  });
+
+  const controls = document.createElement("div");
+  controls.className = "controls";
+  controls.append(up, down, del);
+
+  li.append(t, sw, label, sel, controls);
+  return li;
+}
+
+function recalc(key, panel){
+  const c = state[key].clock;
+  const alarm = toMin(c.alarm);
+  const bed = toMin(c.bed);
+  const out = sel => panel.querySelector(`[data-out="${sel}"]`);
+
+  if(alarm === null){
+    out("leave").textContent = "--:--";
+    out("arrive").textContent = "--:--";
+  }else{
+    const leave = alarm + (Number(c.ready)||0);
+    out("leave").textContent = toHHMM(leave);
+    out("arrive").textContent = (Number(c.commute)||0) > 0 ? toHHMM(leave + Number(c.commute)) : "—";
+  }
+
+  if(alarm === null || bed === null){
+    out("hours").textContent = "--";
+    out("verdict").textContent = "";
+    out("fill").style.width = "0";
+    return;
+  }
+
+  let mins = alarm - bed;
+  if(mins <= 0) mins += 1440;
+
+  out("hours").textContent = dur(mins);
+  out("fill").style.width = Math.min(100, (mins/480)*100) + "%";
+
+  let colour, verdict;
+  if(mins < 390){ colour="var(--alert)"; verdict="Below six and a half hours — this will not hold a term"; }
+  else if(mins < 420){ colour="var(--amber)"; verdict="Under seven hours — a deficit that accumulates"; }
+  else if(mins < 540){ colour="var(--teal)"; verdict="Seven hours or more — sustainable"; }
+  else { colour="var(--tag-sleep)"; verdict="Over nine hours — likely repaying a debt"; }
+
+  out("fill").style.background = colour;
+  out("verdict").textContent = verdict;
+}
+
+function updateTabs(){
+  document.querySelectorAll(".tab").forEach(tab=>{
+    const key = tab.id.replace("tab-","");
+    const on = key === active;
+    tab.setAttribute("aria-selected", on ? "true" : "false");
+    const panel = document.getElementById("panel-" + key);
+    if(panel) panel.classList.toggle("hidden", !on);
+  });
+}
+
+document.querySelectorAll(".tab").forEach(tab=>{
+  tab.addEventListener("click", ()=>{
+    active = tab.id.replace("tab-","");
+    updateTabs();
+  });
+});
+
+(async ()=>{
+  const saved = await load();
+  if(saved){
+    Object.keys(DEFAULTS).forEach(k=>{
+      if(saved[k]) state[k] = saved[k];
+    });
+  }
+  render();
+})();
+</script>
+</body>
+</html>
